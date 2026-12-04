@@ -29,9 +29,9 @@ export default function WorkspaceLayout({
       fallback={
         <div className="botanical-backdrop flex min-h-screen items-center justify-center">
           <div className="flex flex-col items-center gap-3 text-center">
-            <div className="size-10 animate-pulse rounded-2xl bg-sage-tint border border-linen" />
+            <div className="size-10 animate-pulse rounded-2xl border border-linen bg-sage-tint" />
             <p className="text-sm font-medium text-ink-soft">
-              Preparing your calm workspace…
+              Menyiapkan ruang kerja tenangmu…
             </p>
           </div>
         </div>

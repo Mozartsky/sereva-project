@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireApiSession } from "@/lib/session";
 
 const createTaskSchema = z.object({
-  title: z.string().trim().min(2, "Task title is too short").max(160),
+  title: z.string().trim().min(2, "Judul tugas minimal 2 karakter.").max(160),
   notes: z.string().trim().max(500).optional(),
   cognitiveLoad: z.enum(["LOW", "MEDIUM", "HIGH"]).default("MEDIUM"),
   estimatedMinutes: z.number().int().min(5).max(180).default(25),

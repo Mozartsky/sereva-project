@@ -21,9 +21,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sereva — Energy-Aligned Focus & Digital Wellbeing Workspace",
+  title: "Sereva — Ruang Kerja Fokus & Kesejahteraan Digital",
   description:
-    "Manage mental energy, protect deep focus, reframe digital stress with CBT, and prevent burnout in one calm browser workspace aligned with SDG 3.",
+    "Kelola energi mental, tuntaskan tugas penting, redakan stres layar lewat refleksi CBT, dan cegah burnout dalam satu ruang kerja web yang tenang.",
 };
 
 export default function RootLayout({
@@ -33,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="id"
       className={`${plusJakartaSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-canvas text-ink selection:bg-sage-tint selection:text-ink">

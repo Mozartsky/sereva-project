@@ -17,9 +17,6 @@ interface PasswordFieldProps {
   onBlur: () => void;
 }
 
-/**
- * Accessible password input with explicit show/hide toggle and helper/error wiring.
- */
 export function PasswordField({
   id,
   name,
@@ -53,7 +50,7 @@ export function PasswordField({
         <button
           type="button"
           aria-pressed={showPassword}
-          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
           aria-describedby={warningId}
           onClick={() => setShowPassword((prev) => !prev)}
           className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-ink-soft transition-colors hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
@@ -94,12 +91,12 @@ export function PasswordField({
               />
             </svg>
           )}
-          <span>{showPassword ? "Hide" : "Show"}</span>
+          <span>{showPassword ? "Sembunyikan" : "Tampilkan"}</span>
         </button>
       </div>
 
       <span id={warningId} className="sr-only">
-        Warning: this will display your password on the screen.
+        Peringatan: opsi ini akan menampilkan kata sandi di layar.
       </span>
 
       <input
@@ -117,10 +114,10 @@ export function PasswordField({
         aria-describedby={describedBy}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
-        className={`min-h-12 w-full rounded-xl border bg-canvas/50 px-3.5 py-2.5 text-base text-ink transition-colors placeholder:text-ink-muted/70 focus:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
+        className={`min-h-12 w-full rounded-xl border bg-canvas/55 px-4 py-2.5 text-base text-ink transition-colors placeholder:text-ink-muted/70 focus:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage ${
           error
             ? "border-terracotta"
-            : "border-linen-strong hover:border-sage/60"
+            : "border-linen-strong hover:border-sage/50"
         }`}
       />
 

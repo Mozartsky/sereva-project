@@ -34,6 +34,12 @@ export async function POST() {
     }
 
     if (demoUser) {
+      if (demoUser.name !== DEMO_ACCOUNT.name) {
+        await prisma.user.update({
+          where: { id: demoUser.id },
+          data: { name: DEMO_ACCOUNT.name },
+        });
+      }
       await seedDemoDataForUser(demoUser.id, { reset: false });
     }
 

@@ -11,11 +11,10 @@ interface DemoLaunchButtonProps {
 }
 
 /**
- * Signs directly into the public Sereva demo account (preloaded with 7 days of
- * energy check-ins, tasks, focus sessions, and CBT reflections) in one click.
+ * Masuk otomatis 1 klik ke akun demo publik Sereva dengan data sampel 7 hari.
  */
 export function DemoLaunchButton({
-  label = "Try Demo Workspace (1-Click)",
+  label = "Coba Ruang Kerja Demo (1-Klik)",
   variant = "primary",
   className = "",
 }: DemoLaunchButtonProps) {
@@ -29,22 +28,26 @@ export function DemoLaunchButton({
     try {
       const res = await fetch("/api/demo", { method: "POST" });
       if (!res.ok) {
-        const data = (await res.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(data?.error || "Could not launch demo workspace.");
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(data?.error || "Tidak dapat membuka ruang kerja demo.");
       }
       router.push("/workspace");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to start demo mode.");
+      setError(
+        err instanceof Error ? err.message : "Gagal masuk ke mode demo.",
+      );
       setIsPending(false);
     }
   }
 
   const styles =
     variant === "primary"
-      ? "bg-sage text-white hover:bg-sage-deep shadow-sm"
+      ? "bg-sage text-white hover:bg-sage-deep shadow-[0_6px_18px_-6px_rgba(76,112,92,0.55)]"
       : variant === "secondary"
-        ? "border border-sage/30 bg-sage-tint text-sage-deep hover:bg-[#dce8df]"
+        ? "border border-sage/25 bg-sage-tint text-sage-deep hover:bg-[#dce8df]"
         : "border border-linen bg-surface text-ink hover:bg-oat";
 
   return (
@@ -53,10 +56,10 @@ export function DemoLaunchButton({
         type="button"
         onClick={handleLaunch}
         disabled={isPending}
-        className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-65 ${styles} ${className}`}
+        className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-65 ${styles} ${className}`}
       >
         <Sparkles className="size-4 shrink-0" />
-        <span>{isPending ? "Preparing 7-day workspace…" : label}</span>
+        <span>{isPending ? "Menyiapkan ruang kerja 7 hari…" : label}</span>
       </button>
       {error ? (
         <p role="alert" className="text-xs font-medium text-terracotta">

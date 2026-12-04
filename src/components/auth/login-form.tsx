@@ -13,10 +13,6 @@ interface LoginErrors {
   password?: string;
 }
 
-/**
- * Client-side sign-in form backed by Better Auth email/password authentication,
- * paired with a 1-click Demo Workspace launcher for rapid evaluation.
- */
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -83,7 +79,7 @@ export function LoginForm() {
       });
 
       if (error) {
-        setServerError(error.message || "Invalid email or password.");
+        setServerError(error.message || "Email atau kata sandi tidak sesuai.");
         setIsPending(false);
         requestAnimationFrame(() => alertRef.current?.focus());
         return;
@@ -92,7 +88,7 @@ export function LoginForm() {
       router.push("/workspace");
       router.refresh();
     } catch {
-      setServerError("Unable to sign in right now. Please try again.");
+      setServerError("Belum bisa masuk saat ini. Silakan coba lagi.");
       setIsPending(false);
       requestAnimationFrame(() => alertRef.current?.focus());
     }
@@ -119,7 +115,7 @@ export function LoginForm() {
           spellCheck={false}
           autoCapitalize="none"
           autoCorrect="off"
-          placeholder="you@example.com"
+          placeholder="nama@contoh.com"
           value={email}
           error={errors.email}
           inputRef={emailRef}
@@ -130,7 +126,7 @@ export function LoginForm() {
         <PasswordField
           id="password"
           name="password"
-          label="Password"
+          label="Kata sandi"
           autoComplete="current-password"
           value={password}
           error={errors.password}
@@ -152,30 +148,30 @@ export function LoginForm() {
             htmlFor="remember-me"
             className="py-1 text-sm text-ink-soft select-none"
           >
-            Keep me signed in
+            Tetap masuk di perangkat ini
           </label>
         </div>
 
         <button
           type="submit"
           disabled={isPending}
-          className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-sage px-4 py-2.5 text-base font-semibold text-white shadow-xs transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-2xl bg-sage px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(76,112,92,0.5)] transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Signing in…" : "Sign in"}
+          {isPending ? "Sedang masuk…" : "Masuk ke Ruang Kerja"}
         </button>
       </form>
 
       <div className="relative flex items-center py-1">
         <div className="flex-1 border-t border-linen" />
-        <span className="px-3 text-xs font-medium tracking-wide text-ink-muted uppercase">
-          Or explore instantly
+        <span className="px-3 text-[11px] font-medium tracking-wider text-ink-muted uppercase">
+          Atau coba langsung
         </span>
         <div className="flex-1 border-t border-linen" />
       </div>
 
       <DemoLaunchButton
         variant="secondary"
-        label="Try Demo Account (7-Day Preloaded Data)"
+        label="Masuk Akun Demo (Data 7 Hari Siap Pakai)"
         className="w-full"
       />
     </div>

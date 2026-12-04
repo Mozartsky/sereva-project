@@ -30,8 +30,8 @@ export interface BurnoutAnalyticsSummary {
     recoveryRatioPercent: number;
   };
   burnoutRisk: {
-    score: number; // 0-100
-    level: "Low" | "Moderate" | "Elevated";
+    score: number;
+    level: "Rendah" | "Sedang" | "Tinggi";
     headline: string;
     signals: string[];
     recommendations: string[];
@@ -69,13 +69,13 @@ function toLocalDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function formatShortDay(date: Date): string {
-  return date.toLocaleDateString("en-US", { weekday: "short" });
+function formatShortDayId(date: Date): string {
+  return date.toLocaleDateString("id-ID", { weekday: "short" });
 }
 
 /**
- * Computes 7-day Focus vs. Break analytics, energy trends, stress trigger breakdown,
- * and an explainable Burnout Early-Warning Risk Score (SER-4).
+ * Menghitung analitik keseimbangan fokus vs. istirahat 7 hari terakhir,
+ * tren energi mental, pemicu stres, dan skor risiko dini burnout (SER-4).
  */
 export function computeBurnoutAnalytics(params: {
   energyCheckIns: EnergyInput[];
@@ -104,7 +104,7 @@ export function computeBurnoutAnalytics(params: {
     const key = toLocalDateKey(d);
     buckets.set(key, {
       dateKey: key,
-      label: offset === 0 ? "Today" : formatShortDay(d),
+      label: offset === 0 ? "Hari Ini" : formatShortDayId(d),
       focusSeconds: 0,
       breakSeconds: 0,
       energyValues: [],
@@ -160,21 +160,24 @@ export function computeBurnoutAnalytics(params: {
     .filter((item) => item.count > 0)
     .sort((a, b) => b.count - a.count);
 
-  const dailySeries: DailyWellbeingPoint[] = Array.from(buckets.values()).map((b) => ({
-    dateKey: b.dateKey,
-    label: b.label,
-    focusMinutes: Math.round(b.focusSeconds / 60),
-    breakMinutes: Math.round(b.breakSeconds / 60),
-    avgEnergy:
-      b.energyValues.length > 0
-        ? Number(
-            (
-              b.energyValues.reduce((acc, v) => acc + v, 0) / b.energyValues.length
-            ).toFixed(1),
-          )
-        : null,
-    overwhelmCount: b.overwhelmCount,
-  }));
+  const dailySeries: DailyWellbeingPoint[] = Array.from(buckets.values()).map(
+    (b) => ({
+      dateKey: b.dateKey,
+      label: b.label,
+      focusMinutes: Math.round(b.focusSeconds / 60),
+      breakMinutes: Math.round(b.breakSeconds / 60),
+      avgEnergy:
+        b.energyValues.length > 0
+          ? Number(
+              (
+                b.energyValues.reduce((acc, v) => acc + v, 0) /
+                b.energyValues.length
+              ).toFixed(1),
+            )
+          : null,
+      overwhelmCount: b.overwhelmCount,
+    }),
+  );
 
   const focusMinutes = Math.round(totalFocusSeconds / 60);
   const breakMinutes = Math.round(totalBreakSeconds / 60);
@@ -188,12 +191,15 @@ export function computeBurnoutAnalytics(params: {
     allEnergyValues.length > 0
       ? Number(
           (
-            allEnergyValues.reduce((acc, v) => acc + v, 0) / allEnergyValues.length
+            allEnergyValues.reduce((acc, v) => acc + v, 0) /
+            allEnergyValues.length
           ).toFixed(1),
         )
       : null;
 
-  const completedTasks = params.tasks.filter((t) => t.status === "COMPLETED").length;
+  const completedTasks = params.tasks.filter(
+    (t) => t.status === "COMPLETED",
+  ).length;
   const openHighLoadTasks = params.tasks.filter(
     (t) => t.status !== "COMPLETED" && t.cognitiveLoad === "HIGH",
   ).length;
@@ -203,7 +209,6 @@ export function computeBurnoutAnalytics(params: {
     params.focusSessions.length > 0 ||
     params.reflections.length > 0;
 
-  // Transparent, explainable burnout risk score (0-100)
   let score = 18;
   const signals: string[] = [];
   const recommendations: string[] = [];
@@ -211,19 +216,23 @@ export function computeBurnoutAnalytics(params: {
   if (avgEnergy !== null) {
     if (avgEnergy <= 2.2) {
       score += 34;
-      signals.push(`Average mental energy is low (${avgEnergy}/5) across recent check-ins.`);
+      signals.push(
+        `Rata-rata energi mental sedang rendah (${avgEnergy}/5) dalam beberapa cek terakhir.`,
+      );
       recommendations.push(
-        "Keep high-cognitive-load tasks deferred until your check-in returns to 3/5 or above.",
+        "Biarkan tugas beban berat tetap terlindungi sampai energimu kembali di angka 3/5 atau lebih.",
       );
     } else if (avgEnergy <= 3.1) {
       score += 18;
-      signals.push(`Mental energy is hovering in the middle (${avgEnergy}/5).`);
+      signals.push(
+        `Rata-rata energi mental berada di kisaran menengah (${avgEnergy}/5).`,
+      );
       recommendations.push(
-        "Protect one restorative 8-minute somatic break after every deep-work block.",
+        "Jaga satu jeda pemulihan somatik 8 menit setiap selesai satu sesi kerja mendalam.",
       );
     } else {
       score -= 6;
-      signals.push(`Healthy average energy baseline (${avgEnergy}/5).`);
+      signals.push(`Rata-rata energi mental cukup sehat (${avgEnergy}/5).`);
     }
   }
 
@@ -231,18 +240,20 @@ export function computeBurnoutAnalytics(params: {
     if (recoveryRatioPercent < 12) {
       score += 26;
       signals.push(
-        `Recovery ratio is tight (${recoveryRatioPercent}% break time vs. ${focusMinutes}m focused).`,
+        `Rasio istirahat masih terlalu tipis (${recoveryRatioPercent}% waktu jeda dibanding ${focusMinutes} mnt fokus).`,
       );
       recommendations.push(
-        "Aim for at least 15–20% recovery time using the Guided Somatic Timer between sprints.",
+        "Targetkan minimal 15–20% waktu pemulihan menggunakan Timer Somatik di sela sesi fokus.",
       );
     } else if (recoveryRatioPercent < 18) {
       score += 10;
-      signals.push(`Moderate recovery ratio (${recoveryRatioPercent}% break balance).`);
+      signals.push(
+        `Rasio pemulihan cukup moderat (${recoveryRatioPercent}% keseimbangan jeda).`,
+      );
     } else {
       score -= 8;
       signals.push(
-        `Strong focus-to-recovery rhythm (${recoveryRatioPercent}% intentional break time).`,
+        `Ritme fokus dan pemulihan sangat terjaga (${recoveryRatioPercent}% waktu jeda terarah).`,
       );
     }
   }
@@ -250,44 +261,49 @@ export function computeBurnoutAnalytics(params: {
   if (overwhelmEvents >= 2 || params.reflections.length >= 4) {
     score += 22;
     signals.push(
-      `${overwhelmEvents} overwhelm pause(s) and ${params.reflections.length} stress check-ins logged this week.`,
+      `Tercatat ${overwhelmEvents} kali jeda kewalahan dan ${params.reflections.length} refleksi stres minggu ini.`,
     );
     const topTrigger = triggerFrequency[0];
     if (topTrigger) {
       recommendations.push(
-        `Your top stress trigger is ${topTrigger.label} — try breaking tasks into 10-minute CBT micro-actions earlier.`,
+        `Pemicu stres paling sering adalah "${topTrigger.label}" — pecah tugas menjadi aksi mikro 10 menit lebih awal.`,
       );
     }
   } else if (overwhelmEvents === 1) {
     score += 10;
-    signals.push("1 overwhelm pause logged — good job intervening early.");
+    signals.push(
+      "1 jeda kewalahan tercatat — langkah bagus karena kamu berhenti sejenak lebih awal.",
+    );
   }
 
   if (openHighLoadTasks >= 3 && (avgEnergy ?? 3) <= 2.8) {
     score += 12;
     signals.push(
-      `${openHighLoadTasks} unfinished High-Load tasks while energy is below 3/5.`,
+      `Ada ${openHighLoadTasks} tugas beban berat yang belum selesai saat energi di bawah 3/5.`,
     );
     recommendations.push(
-      "Use Energy-Based Planner to clear 1–2 Low-Load wins before touching heavy backlog items.",
+      "Gunakan Perencana Energi untuk menuntaskan 1–2 tugas ringan dulu sebelum menyentuh tugas berat.",
     );
   }
 
   score = Math.max(5, Math.min(98, Math.round(score)));
 
-  let level: "Low" | "Moderate" | "Elevated" = "Low";
-  let headline = "Sustainable rhythm — your focus and recovery are well-balanced.";
+  let level: "Rendah" | "Sedang" | "Tinggi" = "Rendah";
+  let headline =
+    "Ritme kerja sehat — keseimbangan fokus dan pemulihanmu terjaga dengan baik.";
   if (score >= 65) {
-    level = "Elevated";
-    headline = "Early burnout signals detected — prioritize recovery and smaller steps today.";
+    level = "Tinggi";
+    headline =
+      "Sinyal dini burnout terdeteksi — utamakan pemulihan dan langkah-langkah kecil hari ini.";
   } else if (score >= 38) {
-    level = "Moderate";
-    headline = "Mild strain building — honor scheduled breaks before fatigue compounds.";
+    level = "Sedang";
+    headline =
+      "Beban mulai terasa menumpuk — jaga jeda istirahat sebelum kelelahan bertambah.";
   }
 
   if (recommendations.length === 0) {
     recommendations.push(
-      "Maintain your current pace: check in with your energy each morning and keep using 60-second eye resets.",
+      "Pertahankan ritme saat ini: lakukan cek energi setiap pagi dan terus gunakan jeda relaksasi mata 60 detik.",
     );
   }
 
@@ -309,7 +325,12 @@ export function computeBurnoutAnalytics(params: {
       score,
       level,
       headline,
-      signals: signals.length > 0 ? signals : ["Log energy check-ins and focus sessions to generate personal burnout insights."],
+      signals:
+        signals.length > 0
+          ? signals
+          : [
+              "Catat cek energi dan sesi fokus untuk memunculkan ringkasan risiko burnout pribadimu.",
+            ],
       recommendations,
     },
     hasData,

@@ -3,16 +3,16 @@ import { Suspense } from "react";
 import { DeepWorkTimer } from "@/components/focus/deep-work-timer";
 
 export const metadata: Metadata = {
-  title: "Deep Focus & Somatic Timer — Sereva Workspace",
+  title: "Fokus Mendalam & Timer Somatik — Sereva",
   description:
-    "Distraction-free fullscreen focus sanctuary with Web Audio API ambient soundscapes and guided somatic resets.",
+    "Ruang fokus bebas distraksi dengan suara ambient Web Audio API dan panduan pernapasan somatik.",
 };
 
 export default function FocusPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-[520px] animate-pulse rounded-3xl border border-linen bg-surface" />
+        <div className="calm-card h-[520px] animate-pulse rounded-[32px]" />
       }
     >
       <DeepWorkTimer />

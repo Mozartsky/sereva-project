@@ -53,50 +53,50 @@ export interface AdaptivePlan {
 const ENERGY_PROFILES: Record<number, EnergyProfile> = {
   1: {
     level: 1,
-    label: "Depleted",
+    label: "Sangat Lelah",
     tone: "depleted",
     summary:
-      "Your nervous system needs protection. Heavy cognitive tasks are sheltered while micro-actions and light wins stay on top, paired with restorative breaks every 25 minutes.",
+      "Pikiranmu butuh ruang pulih. Tugas beban berat diparkir sementara agar tidak memicu kelelahan berlebih, sementara langkah ringan dan aksi mikro ditempatkan di urutan teratas dengan jeda setiap 25 menit.",
     breakIntervalMinutes: 25,
     breakDurationMinutes: 10,
     maxRecommendedHighLoad: 0,
   },
   2: {
     level: 2,
-    label: "Low Energy",
+    label: "Energi Rendah",
     tone: "gentle",
     summary:
-      "Energy is running low. Low-load tasks and CBT micro-actions are prioritized first; heavy work is set aside to prevent burnout, with mandatory breaks every 25 minutes.",
+      "Energi mental sedang rendah. Tugas ringan dan aksi mikro dari refleksi CBT diprioritaskan lebih dulu, tugas berat dilindungi sementara, dan jeda pemulihan wajib disisipkan tiap 25 menit.",
     breakIntervalMinutes: 25,
     breakDurationMinutes: 8,
     maxRecommendedHighLoad: 0,
   },
   3: {
     level: 3,
-    label: "Steady Rhythm",
+    label: "Ritme Stabil",
     tone: "balanced",
     summary:
-      "Balanced capacity today. Medium-load momentum builders come first, followed by at most one deep-focus block and breaks every 35 minutes.",
+      "Kapasitas fokus cukup seimbang hari ini. Tugas beban sedang dan ringan membuka alur kerja, maksimal satu sesi tugas berat dijadwalkan dengan jeda istirahat setiap 35 menit.",
     breakIntervalMinutes: 35,
     breakDurationMinutes: 7,
     maxRecommendedHighLoad: 1,
   },
   4: {
     level: 4,
-    label: "Clear & Focused",
+    label: "Jernih & Fokus",
     tone: "focused",
     summary:
-      "Strong mental clarity. Your highest-impact deep work is scheduled up front while focus is sharp, paired with recovery intervals every 45 minutes.",
+      "Kejernihan mental sedang sangat baik. Tugas berat dengan dampak terbesar ditaruh di awal selagi fokus tajam, diimbangi jeda pemulihan tiap 45 menit.",
     breakIntervalMinutes: 45,
     breakDurationMinutes: 7,
     maxRecommendedHighLoad: 3,
   },
   5: {
     level: 5,
-    label: "Peak Clarity",
+    label: "Energi Prima",
     tone: "peak",
     summary:
-      "Peak cognitive energy. Complex creative and analytical tasks lead your queue while lighter tasks serve as cool-downs, with breaks every 45 minutes to sustain flow.",
+      "Energi kognitif berada di puncak. Tugas analitis dan kreatif paling menantang ditempatkan di urutan teratas, sementara tugas ringan menjadi pendingin dengan jeda tiap 45 menit.",
     breakIntervalMinutes: 45,
     breakDurationMinutes: 5,
     maxRecommendedHighLoad: 4,
@@ -131,7 +131,6 @@ function getTaskScore(task: PlannerTaskItem, energyLevel: number): number {
     return activeBoost + microBoost + loadWeight[task.cognitiveLoad];
   }
 
-  // Energy 4-5: front-load high cognitive load deep work
   const loadWeight: Record<CognitiveLoadLevel, number> = {
     HIGH: 95,
     MEDIUM: 60,
@@ -142,26 +141,26 @@ function getTaskScore(task: PlannerTaskItem, energyLevel: number): number {
 
 function buildRationale(task: PlannerTaskItem, energyLevel: number): string {
   if (task.status === "IN_PROGRESS") {
-    return "Currently in progress — finish or pause cleanly to avoid context-switching cost.";
+    return "Sedang dikerjakan — selesaikan atau jeda dengan rapi agar tidak lelah berpindah konteks.";
   }
   if (task.isMicroAction) {
-    return "Micro-action from CBT check-in — small, concrete step to rebuild momentum.";
+    return "Aksi mikro dari refleksi CBT — langkah kecil dan konkret untuk membangun momentum.";
   }
   if (energyLevel <= 2) {
     return task.cognitiveLoad === "LOW"
-      ? "Low cognitive load — safe win while your energy is recovering."
-      : "Moderate load — keep pace gentle and honor the scheduled break.";
+      ? "Beban kognitif ringan — aman diselesaikan selagi energi sedang pulih."
+      : "Beban sedang — kerjakan dengan tempo santai dan patuhi jeda istirahat.";
   }
   if (energyLevel === 3) {
     if (task.cognitiveLoad === "HIGH") {
-      return "Capped to one deep-work block at steady energy — follow with a full break.";
+      return "Dibatasi satu blok kerja mendalam saat energi stabil — lanjutkan dengan jeda penuh.";
     }
-    return "Matches your steady focus rhythm without over-taxing working memory.";
+    return "Selaras dengan ritme stabil tanpa membebani fokus berlebihan.";
   }
   if (task.cognitiveLoad === "HIGH") {
-    return "Scheduled during peak clarity — tackle complex work before mental fatigue sets in.";
+    return "Dijadwalkan saat fokus paling jernih — selesaikan pekerjaan kompleks sebelum lelah.";
   }
-  return "Great transitional or cool-down task after heavier deep work.";
+  return "Cocok sebagai transisi atau pendingin setelah sesi kerja berat.";
 }
 
 const BREAK_ROTATION: Array<{
@@ -170,26 +169,29 @@ const BREAK_ROTATION: Array<{
   rationale: string;
 }> = [
   {
-    title: "Guided Box Breathing & Eye Reset",
+    title: "Pernapasan Kotak & Relaksasi Mata",
     breakType: "breathing",
-    rationale: "Lowers sympathetic arousal and relaxes ciliary eye muscles (20-20-20 rule).",
+    rationale:
+      "Menurunkan ketegangan sistem saraf dan mengistirahatkan otot mata (aturan 20-20-20).",
   },
   {
-    title: "20-20-20 Gaze Shift & Hydration Pause",
+    title: "Alihkan Pandangan 20-20-20 & Minum Air",
     breakType: "eye_rest",
-    rationale: "Counteracts digital eye strain after sustained screen focus.",
+    rationale:
+      "Mencegah mata kering dan kelelahan visual akibat menatap layar terus-menerus.",
   },
   {
-    title: "Shoulder Unclench & Somatic Stretch",
+    title: "Peregangan Bahu & Jeda Somatik",
     breakType: "stretch",
-    rationale: "Releases neck and jaw tension accumulated during deep work.",
+    rationale:
+      "Melepaskan ketegangan leher, rahang, dan bahu yang menumpuk saat fokus mendalam.",
   },
 ];
 
 /**
- * Rule-based Energy-Adaptive Task & Break Planner (SER-1).
- * Automatically reorders open tasks by current energy (1-5), shields high-load
- * tasks when depleted (energy 1-2), and inserts mandatory recovery breaks.
+ * Mesin Perencana Tugas & Jeda Berbasis Energi (SER-1).
+ * Mengurutkan tugas otomatis sesuai skala energi 1–5, melindungi tugas beban berat
+ * saat energi 1–2, dan menyisipkan jeda pemulihan wajib.
  */
 export function buildAdaptivePlan(
   tasks: PlannerTaskItem[],
@@ -199,7 +201,8 @@ export function buildAdaptivePlan(
   const openTasks = tasks.filter((t) => t.status !== "COMPLETED");
 
   const sorted = [...openTasks].sort((a, b) => {
-    const scoreDiff = getTaskScore(b, profile.level) - getTaskScore(a, profile.level);
+    const scoreDiff =
+      getTaskScore(b, profile.level) - getTaskScore(a, profile.level);
     if (scoreDiff !== 0) return scoreDiff;
     return a.estimatedMinutes - b.estimatedMinutes;
   });

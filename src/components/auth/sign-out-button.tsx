@@ -4,9 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-/**
- * Signs the current user out via Better Auth and refreshes the route.
- */
 export function SignOutButton() {
   const router = useRouter();
   const [isPending, setIsPending] = useState(false);
@@ -27,9 +24,9 @@ export function SignOutButton() {
       type="button"
       disabled={isPending}
       onClick={handleSignOut}
-      className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-linen bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-oat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-linen bg-surface px-4 text-sm font-medium text-ink-soft transition-colors hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
     >
-      {isPending ? "Signing out…" : "Sign out"}
+      {isPending ? "Keluar…" : "Keluar"}
     </button>
   );
 }

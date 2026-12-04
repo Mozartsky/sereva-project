@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { BurnoutAnalyticsDashboard } from "@/components/analytics/burnout-analytics-dashboard";
 
 export const metadata: Metadata = {
-  title: "Burnout & Focus Analytics — Sereva Workspace",
+  title: "Analitik Burnout & Fokus — Sereva",
   description:
-    "7-day focus-to-recovery ratio, mental energy trends, stress trigger breakdown, and early burnout risk detection.",
+    "Pantau rasio fokus vs. istirahat, tren energi mental 7 hari, pemicu stres, dan deteksi dini risiko burnout.",
 };
 
 export default function AnalyticsPage() {

@@ -19,7 +19,7 @@ const createCbtSchema = z.object({
   complaint: z
     .string()
     .trim()
-    .min(6, "Share at least a brief sentence about what feels heavy right now.")
+    .min(6, "Tuliskan minimal satu kalimat singkat tentang hal yang sedang membebanimu.")
     .max(600),
 });
 

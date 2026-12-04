@@ -3,33 +3,33 @@ import { z } from "zod";
 export const STRESS_CATEGORIES = [
   {
     value: "DEADLINE_PRESSURE",
-    label: "Deadline Pressure",
-    description: "Too many due dates closing in at once",
+    label: "Tekanan Tenggat",
+    description: "Banyak tenggat waktu datang bersamaan",
   },
   {
     value: "PERFECTIONISM",
-    label: "Perfectionism",
-    description: "Afraid the work won't be good enough to start or finish",
+    label: "Perfeksionisme",
+    description: "Takut hasil kurang sempurna sehingga sulit memulai",
   },
   {
     value: "INFORMATION_OVERLOAD",
-    label: "Information Overload",
-    description: "Too many tabs, messages, or requirements at once",
+    label: "Banjir Informasi",
+    description: "Terlalu banyak tab, pesan, atau materi sekaligus",
   },
   {
     value: "FATIGUE",
-    label: "Mental Fatigue",
-    description: "Brain fog, eye strain, or feeling running on empty",
+    label: "Kelelahan Mental",
+    description: "Kepala terasa penuh, mata lelah, atau tenaga habis",
   },
   {
     value: "IMPOSTOR_SYNDROME",
-    label: "Self-Doubt",
-    description: "Feeling behind or doubting your own capability",
+    label: "Ragu pada Diri",
+    description: "Merasa tertinggal atau meragukan kemampuan sendiri",
   },
   {
     value: "UNCLEAR_DIRECTION",
-    label: "Unclear Next Step",
-    description: "Not knowing where to begin on a big task",
+    label: "Bingung Mulai",
+    description: "Tugas terasa besar dan belum jelas langkah awalnya",
   },
 ] as const;
 
@@ -37,7 +37,7 @@ export type StressCategoryValue = (typeof STRESS_CATEGORIES)[number]["value"];
 
 const cbtResponseSchema = z.object({
   thoughtPattern: z.string().min(2).max(120),
-  reframing: z.string().min(10).max(700),
+  reframing: z.string().min(10).max(750),
   microActionTitle: z.string().min(4).max(140),
   compassionateNote: z.string().min(4).max(260).optional(),
   estimatedMinutes: z.number().int().min(3).max(20).optional(),
@@ -57,52 +57,63 @@ const FALLBACK_BY_CATEGORY: Record<
   Omit<CbtReframingResult, "source">
 > = {
   DEADLINE_PRESSURE: {
-    thoughtPattern: "Catastrophizing & Urgency Tunneling",
+    thoughtPattern: "Katastrofisasi & Tekanan Mendadak",
     reframing:
-      "When multiple deadlines crowd together, the brain treats all of them as one giant crisis. You do not have to finish everything in this hour — completing one small, bounded slice immediately shrinks the pressure and proves you are moving forward.",
-    microActionTitle: "Outline only the first 3 bullet points of your most urgent deliverable",
+      "Saat banyak tenggat datang bersamaan, otak cenderung menganggap semuanya harus tuntas dalam satu jam ini juga. Padahal menyelesaikan satu potongan kecil yang jelas sudah langsung mengurangi beban dan mengembalikan rasa kendali.",
+    microActionTitle:
+      "Tulis 3 poin utama saja untuk tugas dengan tenggat paling dekat",
     compassionateNote:
-      "Progress beats panic. One calm 10-minute block creates real momentum.",
+      "Satu langkah tenang selama 10 menit jauh lebih efektif daripada panik memikirkan semuanya.",
     estimatedMinutes: 10,
   },
   PERFECTIONISM: {
-    thoughtPattern: "All-or-Nothing Thinking",
+    thoughtPattern: "Pola Pikir Serba Sempurna (All-or-Nothing)",
     reframing:
-      "Waiting for flawless work turns starting into a threat. A rough first version is not failure — it is raw clay you can shape later. Shipping an imperfect draft gives you something real to refine.",
-    microActionTitle: "Draft an intentionally rough 10-minute version without editing",
-    compassionateNote: "Done and editable is infinitely better than perfect and stuck.",
+      "Menunggu hasil langsung sempurna membuat otak melihat langkah pertama sebagai ancaman. Draf awal yang masih kasar bukan tanda gagal — justru itu bahan mentah yang jauh lebih mudah diperbaiki daripada halaman kosong.",
+    microActionTitle:
+      "Buat draf kasar selama 10 menit tanpa mengedit atau menilai hasilnya dulu",
+    compassionateNote:
+      "Selesai dan bisa dipoles jauh lebih berharga daripada sempurna tapi tidak pernah mulai.",
     estimatedMinutes: 10,
   },
   INFORMATION_OVERLOAD: {
-    thoughtPattern: "Cognitive Saturation",
+    thoughtPattern: "Kelebihan Muatan Kognitif",
     reframing:
-      "Having twenty open threads makes your brain try to hold everything in working memory at once. Closing the noise and isolating a single source of truth immediately restores clarity.",
-    microActionTitle: "Close extra tabs and write down the single goal for the next 15 minutes",
-    compassionateNote: "You only need one clear signal right now, not every detail at once.",
+      "Membuka puluhan tab dan catatan sekaligus memaksa memori kerja menampung terlalu banyak hal. Menutup gangguan dan menyisakan satu sumber acuan saja akan langsung menjernihkan pikiran.",
+    microActionTitle:
+      "Tutup tab yang tidak relevan dan tulis 1 target kecil untuk 15 menit ke depan",
+    compassionateNote:
+      "Saat ini kamu hanya butuh satu arah yang jelas, bukan semua informasi sekaligus.",
     estimatedMinutes: 5,
   },
   FATIGUE: {
-    thoughtPattern: "Productivity Guilt Under Exhaustion",
+    thoughtPattern: "Rasa Bersalah Saat Energi Habis",
     reframing:
-      "Forcing high-load work while mentally exhausted produces diminishing returns and deepens burnout. Switching to a gentle, low-friction step respects your biology while keeping your day intact.",
-    microActionTitle: "Step away from the screen for 5 minutes, drink water, then review one light item",
-    compassionateNote: "Rest is part of sustainable output, not a detour from it.",
+      "Memaksakan tugas berat ketika pikiran sudah lelah justru menurunkan kualitas kerja dan memperdalam burnout. Beralih ke langkah ringan dan memberi tubuh jeda singkat adalah strategi cerdas, bukan kemalasan.",
+    microActionTitle:
+      "Jauhkan pandangan dari layar 5 menit, minum segelas air, lalu bereskan 1 tugas ringan",
+    compassionateNote:
+      "Istirahat adalah bagian dari produktivitas yang sehat, bukan penghambatnya.",
     estimatedMinutes: 8,
   },
   IMPOSTOR_SYNDROME: {
-    thoughtPattern: "Discounting the Positive & Emotional Reasoning",
+    thoughtPattern: "Meremehkan Kemampuan Diri Sendiri",
     reframing:
-      "Feeling uncertain does not mean you are incapable — it means you are working on something meaningful at the edge of your skill. Treat this step as a small experiment rather than a verdict on your worth.",
-    microActionTitle: "Write 2 concrete facts you already understand about this problem",
-    compassionateNote: "Curiosity dissolves self-doubt faster than self-criticism ever can.",
+      "Merasa ragu bukan bukti bahwa kamu tidak mampu — itu tanda wajar bahwa kamu sedang belajar dan mengerjakan hal yang menantang. Anggap langkah berikutnya sebagai eksperimen kecil, bukan ujian nilai dirimu.",
+    microActionTitle:
+      "Catat 2 hal konkret yang sudah kamu pahami dari tugas ini sebagai pijakan awal",
+    compassionateNote:
+      "Rasa ingin tahu jauh lebih menenangkan daripada kritik berlebihan pada diri sendiri.",
     estimatedMinutes: 10,
   },
   UNCLEAR_DIRECTION: {
-    thoughtPattern: "Ambiguity Paralysis",
+    thoughtPattern: "Kebuntuan Akibat Ketidakjelasan",
     reframing:
-      "Staring at a vague problem triggers avoidance because the brain cannot predict effort. Naming the smallest observable next action breaks the fog without requiring the entire master plan.",
-    microActionTitle: "Break the ambiguous task into 3 tiny 10-minute sub-steps on paper",
-    compassionateNote: "Clarity usually appears after the first small move, not before it.",
+      "Menatap tugas yang terlalu besar dan samar memicu otak untuk menunda karena tidak bisa memperkirakan tenaga yang dibutuhkan. Memecahnya menjadi 3 langkah kecil langsung menghilangkan kabut kebingungan.",
+    microActionTitle:
+      "Pecah tugas besar menjadi 3 sub-langkah kecil berdurasi masing-masing 10 menit",
+    compassionateNote:
+      "Kejelasan biasanya muncul setelah kita mengambil satu langkah kecil pertama.",
     estimatedMinutes: 10,
   },
 };
@@ -110,7 +121,8 @@ const FALLBACK_BY_CATEGORY: Record<
 export function getFallbackReframing(
   category: StressCategoryValue,
 ): CbtReframingResult {
-  const base = FALLBACK_BY_CATEGORY[category] ?? FALLBACK_BY_CATEGORY.DEADLINE_PRESSURE;
+  const base =
+    FALLBACK_BY_CATEGORY[category] ?? FALLBACK_BY_CATEGORY.DEADLINE_PRESSURE;
   return {
     ...base,
     source: "fallback",
@@ -131,19 +143,18 @@ function extractJsonObject(raw: string): string {
 }
 
 /**
- * Generates a structured CBT cognitive reframing + 1 concrete micro-action (SER-5).
- * Calls the configured OpenAI-compatible server-side AI endpoint (Groq by default)
- * with strict JSON schema validation and an automatic CBT fallback so the UI never crashes.
+ * Menghasilkan Cognitive Reframing berbasis CBT + 1 langkah aksi mikro (SER-5).
+ * Memanggil endpoint AI server-side (OpenAI-compatible / Groq) dengan validasi JSON Zod
+ * serta fallback CBT bawaan dalam bahasa Indonesia agar aplikasi tidak pernah crash.
  */
 export async function generateCognitiveReframing(input: {
   triggerCategory: StressCategoryValue;
   complaint: string;
 }): Promise<CbtReframingResult> {
   const apiKey = process.env.AI_API_KEY;
-  const baseUrl = (process.env.AI_BASE_URL || "https://api.groq.com/openai/v1").replace(
-    /\/+$/,
-    "",
-  );
+  const baseUrl = (
+    process.env.AI_BASE_URL || "https://api.groq.com/openai/v1"
+  ).replace(/\/+$/, "");
   const model = process.env.AI_MODEL || "openai/gpt-oss-120b";
 
   if (!apiKey) {
@@ -172,21 +183,21 @@ export async function generateCognitiveReframing(input: {
           {
             role: "system",
             content: [
-              "You are Sereva's gentle, evidence-based Cognitive Behavioral Therapy (CBT) micro-coach for students and knowledge workers experiencing digital stress or burnout.",
-              "Return ONLY a valid JSON object matching this exact schema (no markdown, no extra keys):",
+              "Kamu adalah pendamping refleksi mikro berbasis Cognitive Behavioral Therapy (CBT) yang hangat, tenang, dan rasional di aplikasi Sereva untuk mahasiswa dan pekerja digital yang mengalami stres layar atau kelelahan mental.",
+              "Kembalikan HANYA satu objek JSON yang valid sesuai skema persis berikut (tanpa markdown, tanpa kunci tambahan, semua teks wajib dalam Bahasa Indonesia yang natural dan empatik):",
               "{",
-              '  "thoughtPattern": "Short name of the cognitive distortion or stress pattern (2-6 words)",',
-              '  "reframing": "2-3 warm, grounded, rational sentences offering a healthier perspective without toxic positivity",',
-              '  "microActionTitle": "One ultra-concrete 5-to-15-minute low-friction task title that can be added straight to a to-do list (imperative verb, under 90 chars)",',
-              '  "compassionateNote": "One brief grounding sentence (under 140 chars)",',
+              '  "thoughtPattern": "Nama singkat pola pikir negatif atau distorsi kognitif (2-6 kata dalam Bahasa Indonesia)",',
+              '  "reframing": "2-3 kalimat hangat, membumi, dan rasional yang membantu melihat masalah secara lebih seimbang tanpa toxic positivity",',
+              '  "microActionTitle": "Satu judul langkah aksi mikro yang sangat konkret berdurasi 5-15 menit untuk langsung ditambahkan ke daftar tugas (diawali kata kerja, maksimal 90 karakter)",',
+              '  "compassionateNote": "Satu kalimat penenang singkat yang realistis (maksimal 140 karakter)",',
               '  "estimatedMinutes": 10',
               "}",
-              "Keep language clear, warm, practical, and in English. Do not give medical diagnoses.",
+              "Gunakan sapaan 'kamu' yang ramah. Jangan memberikan diagnosis medis.",
             ].join("\n"),
           },
           {
             role: "user",
-            content: `Stress trigger category: ${categoryLabel}\nUser reflection: "${input.complaint.trim()}"`,
+            content: `Kategori pemicu stres: ${categoryLabel}\nKeluhan pengguna: "${input.complaint.trim()}"`,
           },
         ],
       }),
@@ -217,7 +228,7 @@ export async function generateCognitiveReframing(input: {
       microActionTitle: validated.data.microActionTitle.trim(),
       compassionateNote:
         validated.data.compassionateNote?.trim() ||
-        "One calm, concrete step is enough right now.",
+        "Satu langkah kecil yang tenang sudah cukup untuk saat ini.",
       estimatedMinutes: validated.data.estimatedMinutes ?? 10,
       source: "ai",
     };

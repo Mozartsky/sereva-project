@@ -11,10 +11,6 @@ interface AuthShellProps {
   children: ReactNode;
 }
 
-/**
- * Shared single-column layout shell for authentication pages in Sereva's
- * Calm Botanical aesthetic.
- */
 export function AuthShell({
   title,
   description,
@@ -24,16 +20,16 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="botanical-backdrop flex flex-1 flex-col items-center justify-center px-4 py-10 text-ink sm:px-6">
+    <div className="botanical-backdrop flex flex-1 flex-col items-center justify-center px-4 py-12 text-ink sm:px-6">
       <div className="w-full max-w-md">
-        <div className="mb-7 flex flex-col items-center text-center">
+        <div className="mb-8 flex flex-col items-center text-center">
           <Link
             href="/"
-            className="rounded-xl p-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+            className="rounded-2xl p-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
           >
             <SerevaLogo />
           </Link>
-          <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight text-ink">
+          <h1 className="mt-6 font-serif text-3xl font-semibold tracking-tight text-ink">
             {title}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
@@ -41,11 +37,9 @@ export function AuthShell({
           </p>
         </div>
 
-        <main className="rounded-3xl border border-linen bg-surface p-6 shadow-sm sm:p-8">
-          {children}
-        </main>
+        <main className="calm-card rounded-[28px] p-6 sm:p-8">{children}</main>
 
-        <p className="mt-6 text-center text-sm text-ink-soft">
+        <p className="mt-7 text-center text-sm text-ink-soft">
           {footerPrompt}{" "}
           <Link
             href={footerLinkHref}

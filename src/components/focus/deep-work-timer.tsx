@@ -21,16 +21,22 @@ import {
   AmbientAudioEngine,
   type AmbientSoundId,
 } from "@/lib/ambient-audio";
-import type { PlannerTaskItem } from "@/lib/planner-engine";
+import type { CognitiveLoadLevel, PlannerTaskItem } from "@/lib/planner-engine";
 import { SomaticGuideOverlay } from "./somatic-guide-modal";
 
 const DURATION_PRESETS = [
   { label: "1m Demo", minutes: 1 },
-  { label: "15m", minutes: 15 },
-  { label: "25m", minutes: 25 },
-  { label: "35m", minutes: 35 },
-  { label: "45m", minutes: 45 },
+  { label: "15 mnt", minutes: 15 },
+  { label: "25 mnt", minutes: 25 },
+  { label: "35 mnt", minutes: 35 },
+  { label: "45 mnt", minutes: 45 },
 ] as const;
+
+const LOAD_LABEL: Record<CognitiveLoadLevel, string> = {
+  LOW: "Ringan",
+  MEDIUM: "Sedang",
+  HIGH: "Berat",
+};
 
 function formatClock(totalSeconds: number): string {
   const safe = Math.max(0, totalSeconds);
@@ -53,19 +59,19 @@ export function DeepWorkTimer() {
       : 25;
 
   const [tasks, setTasks] = useState<PlannerTaskItem[]>([]);
-  const [selectedTaskId, setSelectedTaskId] = useState<string>(initialTaskId || "");
+  const [selectedTaskId, setSelectedTaskId] = useState<string>(
+    initialTaskId || "",
+  );
   const [plannedMinutes, setPlannedMinutes] = useState<number>(defaultMinutes);
   const [secondsLeft, setSecondsLeft] = useState<number>(defaultMinutes * 60);
   const [isRunning, setIsRunning] = useState(false);
   const [isFullscreenSanctuary, setIsFullscreenSanctuary] = useState(false);
   const [markTaskDoneOnFinish, setMarkTaskDoneOnFinish] = useState(false);
 
-  // Ambient audio state
   const [ambientSound, setAmbientSound] = useState<AmbientSoundId>("none");
   const [volume, setVolume] = useState<number>(0.45);
   const audioEngineRef = useRef<AmbientAudioEngine | null>(null);
 
-  // Somatic guide modal state
   const [somaticOpen, setSomaticOpen] = useState<boolean>(
     initialMode === "overwhelmed" || initialMode === "break",
   );
@@ -73,7 +79,6 @@ export function DeepWorkTimer() {
     initialMode === "break" ? "break" : "overwhelmed",
   );
 
-  // Logging status feedback
   const [sessionNotice, setSessionNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -90,7 +95,7 @@ export function DeepWorkTimer() {
           setSelectedTaskId(openTasks[0].id);
         }
       } catch {
-        // fail gracefully
+        // abaikan
       }
     }
     void fetchTasks();
@@ -132,8 +137,8 @@ export function DeepWorkTimer() {
         if (res.ok) {
           setSessionNotice(
             payload.type === "FOCUS"
-              ? `Focus session logged (${Math.max(1, Math.round(payload.actualSecs / 60))} min) to your Burnout Analytics.`
-              : "Restorative somatic break logged to your recovery balance.",
+              ? `Sesi fokus (${Math.max(1, Math.round(payload.actualSecs / 60))} mnt) tercatat ke Analitik Burnout.`
+              : "Jeda pemulihan somatik berhasil dicatat ke rasio istirahatmu.",
           );
         }
       } catch {
@@ -143,7 +148,6 @@ export function DeepWorkTimer() {
     [selectedTaskId, ambientSound],
   );
 
-  // Main countdown loop
   useEffect(() => {
     if (!isRunning) return;
 
@@ -168,7 +172,6 @@ export function DeepWorkTimer() {
     return () => window.clearInterval(timer);
   }, [isRunning, plannedMinutes, markTaskDoneOnFinish, logSession]);
 
-  // Escape exits fullscreen sanctuary
   useEffect(() => {
     if (!isFullscreenSanctuary) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -206,7 +209,8 @@ export function DeepWorkTimer() {
   async function handleFinishEarly() {
     const elapsedSeconds = plannedMinutes * 60 - secondsLeft;
     setIsRunning(false);
-    const recordedSeconds = elapsedSeconds >= 10 ? elapsedSeconds : plannedMinutes * 60;
+    const recordedSeconds =
+      elapsedSeconds >= 10 ? elapsedSeconds : plannedMinutes * 60;
     await logSession({
       type: "FOCUS",
       plannedMins: plannedMinutes,
@@ -219,21 +223,12 @@ export function DeepWorkTimer() {
   function handleOverwhelmedTrigger() {
     const elapsedSeconds = plannedMinutes * 60 - secondsLeft;
     setIsRunning(false);
-    if (elapsedSeconds >= 10) {
-      void logSession({
-        type: "FOCUS",
-        plannedMins: plannedMinutes,
-        actualSecs: elapsedSeconds,
-        interruptedByOverwhelm: true,
-      });
-    } else {
-      void logSession({
-        type: "FOCUS",
-        plannedMins: plannedMinutes,
-        actualSecs: 60,
-        interruptedByOverwhelm: true,
-      });
-    }
+    void logSession({
+      type: "FOCUS",
+      plannedMins: plannedMinutes,
+      actualSecs: elapsedSeconds >= 10 ? elapsedSeconds : 60,
+      interruptedByOverwhelm: true,
+    });
     setSomaticReason("overwhelmed");
     setSomaticOpen(true);
   }
@@ -252,7 +247,9 @@ export function DeepWorkTimer() {
   const selectedTask = tasks.find((t) => t.id === selectedTaskId) ?? null;
   const totalSeconds = plannedMinutes * 60;
   const progress =
-    totalSeconds > 0 ? Math.min(1, (totalSeconds - secondsLeft) / totalSeconds) : 0;
+    totalSeconds > 0
+      ? Math.min(1, (totalSeconds - secondsLeft) / totalSeconds)
+      : 0;
   const radius = 114;
   const circumference = 2 * Math.PI * radius;
 
@@ -261,18 +258,18 @@ export function DeepWorkTimer() {
       className={`sanctuary-backdrop relative flex flex-col justify-between overflow-hidden text-[#f5f2eb] shadow-xl transition-all ${
         isFullscreenSanctuary
           ? "fixed inset-0 z-40 min-h-screen rounded-none px-6 py-8 sm:px-12"
-          : "rounded-3xl border border-[#2d4339] p-6 sm:p-8"
+          : "rounded-[32px] border border-[#2d4339] p-6 sm:p-9"
       }`}
     >
-      {/* Top Sanctuary Controls */}
+      {/* Baris Atas */}
       <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {isFullscreenSanctuary ? (
             <SerevaLogo inverted />
           ) : (
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-[#cbe0d3]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-[#cbe0d3]">
               <Wind className="size-3.5" />
-              <span>Deep-Work Sanctuary</span>
+              <span>Ruang Fokus Mendalam</span>
             </span>
           )}
         </div>
@@ -281,41 +278,40 @@ export function DeepWorkTimer() {
           <button
             type="button"
             onClick={handleOverwhelmedTrigger}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e39c88]/40 bg-[#c25e44]/25 px-3.5 py-2 text-xs font-semibold text-[#ffd7cc] transition-colors hover:bg-[#c25e44]/40"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e39c88]/40 bg-[#bc5d44]/30 px-4 py-2 text-xs font-semibold text-[#ffe0d7] transition-colors hover:bg-[#bc5d44]/45"
           >
             <HeartPulse className="size-4" />
-            <span>Feeling Overwhelmed</span>
+            <span>Lagi Kewalahan</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsFullscreenSanctuary((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-[#dbe8e0] transition-colors hover:bg-white/20"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-medium text-[#dbe8e0] transition-colors hover:bg-white/20"
           >
             {isFullscreenSanctuary ? (
               <>
                 <Minimize className="size-3.5" />
-                <span>Exit Fullscreen</span>
+                <span>Keluar Layar Penuh</span>
               </>
             ) : (
               <>
                 <Expand className="size-3.5" />
-                <span>Fullscreen Mode</span>
+                <span>Mode Layar Penuh</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Center Focus Ring & Active Task */}
+      {/* Tengah: Tugas Aktif & Ring Timer */}
       <div className="mx-auto my-8 flex w-full max-w-2xl flex-col items-center text-center">
-        {/* Task Selector */}
-        <div className="mb-5 w-full max-w-md">
+        <div className="mb-6 w-full max-w-md">
           <label
             htmlFor="focus-task-select"
             className="text-[11px] font-semibold tracking-[0.14em] text-[#9cb6a7] uppercase"
           >
-            Current Single Focus
+            Satu Fokus Saat Ini
           </label>
           <select
             id="focus-task-select"
@@ -329,10 +325,10 @@ export function DeepWorkTimer() {
                 setSecondsLeft(found.estimatedMinutes * 60);
               }
             }}
-            className="mt-2 w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white focus:border-[#9fc3ad] focus:outline-none"
+            className="mt-2.5 w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-medium text-white focus:border-[#9fc3ad] focus:outline-none"
           >
             <option value="" className="bg-[#182821] text-white">
-              Open Deep-Work Session (No linked task)
+              Sesi Fokus Bebas (Tanpa tugas tertaut)
             </option>
             {tasks.map((task) => (
               <option
@@ -340,13 +336,13 @@ export function DeepWorkTimer() {
                 value={task.id}
                 className="bg-[#182821] text-white"
               >
-                [{task.cognitiveLoad}] {task.title} ({task.estimatedMinutes}m)
+                [{LOAD_LABEL[task.cognitiveLoad]}] {task.title} (
+                {task.estimatedMinutes} mnt)
               </option>
             ))}
           </select>
         </div>
 
-        {/* SVG Circular Timer */}
         <div className="relative flex size-64 items-center justify-center sm:size-72">
           <svg viewBox="0 0 260 260" className="size-full" aria-hidden="true">
             <circle
@@ -378,24 +374,24 @@ export function DeepWorkTimer() {
             </span>
             <span className="mt-2 text-xs font-medium text-[#a5c1b0]">
               {isRunning
-                ? "Deep focus in progress…"
+                ? "Sesi fokus sedang berjalan…"
                 : secondsLeft === 0
-                  ? "Session complete — take your break"
+                  ? "Sesi selesai — waktunya jeda"
                   : selectedTask
-                    ? `${selectedTask.cognitiveLoad} cognitive load`
-                    : "Ready when you are"}
+                    ? `Beban ${LOAD_LABEL[selectedTask.cognitiveLoad]}`
+                    : "Siap dimulai kapan saja"}
             </span>
           </div>
         </div>
 
-        {/* Duration Presets */}
+        {/* Pilihan Durasi */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
           {DURATION_PRESETS.map((preset) => (
             <button
               key={preset.minutes}
               type="button"
               onClick={() => handleSelectDuration(preset.minutes)}
-              className={`cursor-pointer rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold transition-all ${
+              className={`cursor-pointer rounded-xl border px-3.5 py-1.5 font-mono text-xs font-semibold transition-all ${
                 plannedMinutes === preset.minutes
                   ? "border-[#9fc3ad] bg-[#e7f1ea] text-[#172720]"
                   : "border-white/15 bg-white/5 text-[#c8dcd0] hover:bg-white/15"
@@ -406,22 +402,24 @@ export function DeepWorkTimer() {
           ))}
         </div>
 
-        {/* Main Playback Controls */}
+        {/* Tombol Kontrol */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={() => setIsRunning((prev) => !prev)}
-            className="inline-flex min-h-12 min-w-40 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#e7f1ea] px-6 text-sm font-bold text-[#172720] shadow-md transition-all hover:bg-white"
+            className="inline-flex min-h-12 min-w-44 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#e7f1ea] px-6 text-sm font-bold text-[#172720] shadow-md transition-all hover:bg-white"
           >
             {isRunning ? (
               <>
                 <Pause className="size-4" />
-                <span>Pause Focus</span>
+                <span>Jeda Sebentar</span>
               </>
             ) : (
               <>
                 <Play className="size-4" />
-                <span>{secondsLeft < totalSeconds ? "Resume Focus" : "Begin Focus"}</span>
+                <span>
+                  {secondsLeft < totalSeconds ? "Lanjutkan Fokus" : "Mulai Fokus"}
+                </span>
               </>
             )}
           </button>
@@ -429,20 +427,20 @@ export function DeepWorkTimer() {
           <button
             type="button"
             onClick={handleResetTimer}
-            title="Reset timer"
+            title="Ulangi timer"
             className="inline-flex size-12 cursor-pointer items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-[#dbe8e0] transition-colors hover:bg-white/20"
           >
             <RotateCcw className="size-4" />
-            <span className="sr-only">Reset timer</span>
+            <span className="sr-only">Ulangi timer</span>
           </button>
 
           <button
             type="button"
             onClick={handleFinishEarly}
-            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-[#9fc3ad]/35 bg-[#4b6e5a]/45 px-4 text-xs font-semibold text-[#e7f1ea] transition-colors hover:bg-[#4b6e5a]/70"
+            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-[#9fc3ad]/35 bg-[#4c705c]/45 px-4 text-xs font-semibold text-[#e7f1ea] transition-colors hover:bg-[#4c705c]/70"
           >
             <CheckCircle2 className="size-4" />
-            <span>Complete &amp; Log</span>
+            <span>Selesai &amp; Catat</span>
           </button>
         </div>
 
@@ -454,12 +452,12 @@ export function DeepWorkTimer() {
               onChange={(e) => setMarkTaskDoneOnFinish(e.target.checked)}
               className="size-3.5 rounded accent-[#9fc3ad]"
             />
-            <span>Mark &ldquo;{selectedTask.title}&rdquo; completed when logged</span>
+            <span>Tandai &ldquo;{selectedTask.title}&rdquo; selesai saat dicatat</span>
           </label>
         ) : null}
       </div>
 
-      {/* Bottom Web Audio Ambient Mixer */}
+      {/* Suara Ambient Web Audio */}
       <div className="mx-auto w-full max-w-3xl rounded-2xl border border-white/12 bg-white/6 p-4 backdrop-blur-sm">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-2">
@@ -469,7 +467,7 @@ export function DeepWorkTimer() {
               ) : (
                 <Volume2 className="size-4" />
               )}
-              <span>Web Audio Ambient:</span>
+              <span>Suara Ambient:</span>
             </span>
 
             {AMBIENT_SOUNDS.map((sound) => (
@@ -477,7 +475,7 @@ export function DeepWorkTimer() {
                 key={sound.id}
                 type="button"
                 onClick={() => handleSelectAmbient(sound.id)}
-                className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+                className={`cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   ambientSound === sound.id
                     ? "bg-[#e7f1ea] text-[#172720]"
                     : "bg-white/8 text-[#c8dcd0] hover:bg-white/18"
@@ -512,15 +510,15 @@ export function DeepWorkTimer() {
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-7">
       {!isFullscreenSanctuary ? (
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-semibold tracking-[0.14em] text-sage uppercase">
-              Guided Deep-Work &amp; Somatic Timer
+              Mode Fokus Mendalam &amp; Timer Somatik
             </p>
-            <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-ink">
-              Single-task gently with built-in somatic recovery.
+            <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-ink">
+              Kerjakan satu hal dengan tenang, ditemani jeda pemulihan.
             </h1>
           </div>
 
@@ -531,16 +529,16 @@ export function DeepWorkTimer() {
                 setSomaticReason("break");
                 setSomaticOpen(true);
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sage/30 bg-sage-tint px-4 py-2 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sage/25 bg-sage-tint px-4 py-2.5 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df]"
             >
               <Wind className="size-4" />
-              <span>Preview 60s Breathing &amp; Eye Reset</span>
+              <span>Coba Panduan Napas &amp; Mata 60d</span>
             </button>
             <Link
               href="/workspace"
-              className="inline-flex items-center rounded-xl border border-linen bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-oat"
+              className="inline-flex items-center rounded-xl border border-linen bg-surface px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-oat hover:text-ink"
             >
-              Back to Planner
+              Kembali ke Perencana
             </Link>
           </div>
         </div>
@@ -549,14 +547,14 @@ export function DeepWorkTimer() {
       {sessionNotice && !isFullscreenSanctuary ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage/30 bg-sage-tint px-4 py-3 text-sm font-medium text-sage-deep"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sage/25 bg-sage-tint px-5 py-3.5 text-sm font-medium text-sage-deep"
         >
           <span>{sessionNotice}</span>
           <Link
             href="/workspace/analytics"
             className="text-xs font-bold underline underline-offset-4"
           >
-            View in Analytics →
+            Lihat di Analitik →
           </Link>
         </div>
       ) : null}

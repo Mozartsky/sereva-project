@@ -42,12 +42,12 @@ export function BurnoutAnalyticsDashboard() {
     setError(null);
     try {
       const res = await fetch("/api/analytics", { cache: "no-store" });
-      if (!res.ok) throw new Error("Could not load analytics.");
+      if (!res.ok) throw new Error("Gagal memuat data analitik.");
       const data = (await res.json()) as { analytics: BurnoutAnalyticsSummary };
       setAnalytics(data.analytics);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Unable to fetch analytics.",
+        err instanceof Error ? err.message : "Tidak dapat memuat analitik.",
       );
     } finally {
       setLoading(false);
@@ -59,8 +59,10 @@ export function BurnoutAnalyticsDashboard() {
     async function fetchInitial() {
       try {
         const res = await fetch("/api/analytics", { cache: "no-store" });
-        if (!res.ok) throw new Error("Could not load analytics.");
-        const data = (await res.json()) as { analytics: BurnoutAnalyticsSummary };
+        if (!res.ok) throw new Error("Gagal memuat data analitik.");
+        const data = (await res.json()) as {
+          analytics: BurnoutAnalyticsSummary;
+        };
         if (active) {
           setAnalytics(data.analytics);
           setError(null);
@@ -68,7 +70,7 @@ export function BurnoutAnalyticsDashboard() {
       } catch (err) {
         if (active) {
           setError(
-            err instanceof Error ? err.message : "Unable to fetch analytics.",
+            err instanceof Error ? err.message : "Tidak dapat memuat analitik.",
           );
         }
       } finally {
@@ -91,15 +93,17 @@ export function BurnoutAnalyticsDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reset }),
       });
-      if (!res.ok) throw new Error("Could not seed demo data.");
+      if (!res.ok) throw new Error("Gagal memuat data sampel.");
       await loadAnalytics();
       setNotice(
         reset
-          ? "7-day demo dataset refreshed across Planner, Timer, CBT, and Analytics."
-          : "7-day sample dataset loaded so you can inspect live trends.",
+          ? "Data sampel 7 hari berhasil disegarkan untuk Perencana, Timer, Refleksi CBT, dan Analitik."
+          : "Data sampel 7 hari berhasil dimuat agar kamu bisa langsung melihat grafik tren.",
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load demo data.");
+      setError(
+        err instanceof Error ? err.message : "Gagal memperbarui data sampel.",
+      );
     } finally {
       setSeeding(false);
     }
@@ -107,19 +111,16 @@ export function BurnoutAnalyticsDashboard() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-6">
-        <div className="h-44 animate-pulse rounded-3xl border border-linen bg-surface" />
+      <div className="flex flex-col gap-7">
+        <div className="calm-card h-48 animate-pulse rounded-[28px]" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((k) => (
-            <div
-              key={k}
-              className="h-28 animate-pulse rounded-3xl border border-linen bg-surface"
-            />
+            <div key={k} className="calm-card h-28 animate-pulse rounded-3xl" />
           ))}
         </div>
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="h-80 animate-pulse rounded-3xl border border-linen bg-surface" />
-          <div className="h-80 animate-pulse rounded-3xl border border-linen bg-surface" />
+          <div className="calm-card h-80 animate-pulse rounded-[28px]" />
+          <div className="calm-card h-80 animate-pulse rounded-[28px]" />
         </div>
       </div>
     );
@@ -127,29 +128,29 @@ export function BurnoutAnalyticsDashboard() {
 
   if (!analytics) {
     return (
-      <div className="rounded-3xl border border-terracotta/30 bg-terracotta-tint p-6 text-sm text-terracotta">
-        {error || "Analytics data could not be loaded."}
+      <div className="rounded-[28px] border border-terracotta/25 bg-terracotta-tint p-6 text-sm text-terracotta">
+        {error || "Data analitik belum bisa dimuat."}
       </div>
     );
   }
 
   const riskTone =
-    analytics.burnoutRisk.level === "Elevated"
+    analytics.burnoutRisk.level === "Tinggi"
       ? {
-          card: "border-terracotta/35 bg-terracotta-tint/60",
+          card: "border-terracotta/25 bg-terracotta-tint/65",
           badge: "bg-terracotta text-white",
           scoreText: "text-terracotta",
           icon: AlertTriangle,
         }
-      : analytics.burnoutRisk.level === "Moderate"
+      : analytics.burnoutRisk.level === "Sedang"
         ? {
-            card: "border-amber-warm/35 bg-amber-tint/60",
+            card: "border-amber-warm/25 bg-amber-tint/70",
             badge: "bg-amber-warm text-white",
             scoreText: "text-amber-warm",
             icon: Activity,
           }
         : {
-            card: "border-sage/35 bg-sage-tint/65",
+            card: "border-sage/25 bg-sage-tint/70",
             badge: "bg-sage text-white",
             scoreText: "text-sage-deep",
             icon: ShieldCheck,
@@ -158,15 +159,15 @@ export function BurnoutAnalyticsDashboard() {
   const RiskIcon = riskTone.icon;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-7">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold tracking-[0.14em] text-sage uppercase">
-            Burnout Risk &amp; Focus Analytics Dashboard
+            Dashboard Risiko Burnout &amp; Analitik Fokus
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-ink">
-            Your 7-day cognitive rhythm &amp; early burnout signals.
+          <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-ink">
+            Ritme kognitif 7 hari &amp; sinyal dini kelelahan.
           </h1>
         </div>
 
@@ -175,7 +176,7 @@ export function BurnoutAnalyticsDashboard() {
             type="button"
             disabled={seeding}
             onClick={() => handleLoadDemoData(analytics.hasData)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sage/30 bg-sage-tint px-4 py-2 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df] disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sage/25 bg-sage-tint px-4 py-2.5 text-xs font-semibold text-sage-deep transition-colors hover:bg-[#dce8df] disabled:opacity-60"
           >
             {analytics.hasData ? (
               <RefreshCw className="size-3.5" />
@@ -184,18 +185,18 @@ export function BurnoutAnalyticsDashboard() {
             )}
             <span>
               {seeding
-                ? "Updating dataset…"
+                ? "Memperbarui data…"
                 : analytics.hasData
-                  ? "Reset 7-Day Demo Data"
-                  : "Load 7-Day Demo Data"}
+                  ? "Segarkan Data Demo 7 Hari"
+                  : "Muat Data Demo 7 Hari"}
             </span>
           </button>
 
           <Link
             href="/workspace"
-            className="inline-flex items-center rounded-xl border border-linen bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-oat"
+            className="inline-flex items-center rounded-xl border border-linen bg-surface px-4 py-2.5 text-xs font-semibold text-ink-soft hover:bg-oat hover:text-ink"
           >
-            Back to Planner
+            Kembali ke Perencana
           </Link>
         </div>
       </div>
@@ -203,7 +204,7 @@ export function BurnoutAnalyticsDashboard() {
       {notice ? (
         <div
           role="status"
-          className="rounded-2xl border border-sage/30 bg-sage-tint px-4 py-3 text-sm font-medium text-sage-deep"
+          className="rounded-2xl border border-sage/25 bg-sage-tint px-5 py-3.5 text-sm font-medium text-sage-deep"
         >
           {notice}
         </div>
@@ -212,14 +213,14 @@ export function BurnoutAnalyticsDashboard() {
       {error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-terracotta/30 bg-terracotta-tint px-4 py-3 text-sm font-medium text-terracotta"
+          className="rounded-2xl border border-terracotta/25 bg-terracotta-tint px-5 py-3.5 text-sm font-medium text-terracotta"
         >
           {error}
         </div>
       ) : null}
 
-      {/* Burnout Early-Warning Banner */}
-      <section className={`rounded-3xl border p-6 shadow-2xs ${riskTone.card}`}>
+      {/* Kartu Peringatan Dini Risiko Burnout */}
+      <section className={`rounded-[28px] border p-6 sm:p-7 ${riskTone.card}`}>
         <div className="grid items-center gap-6 lg:grid-cols-12">
           <div className="flex items-center gap-5 lg:col-span-4">
             <div className="flex size-24 shrink-0 flex-col items-center justify-center rounded-3xl border border-linen bg-surface shadow-xs">
@@ -229,29 +230,29 @@ export function BurnoutAnalyticsDashboard() {
                 {analytics.burnoutRisk.score}
               </span>
               <span className="text-[10px] font-semibold tracking-wider text-ink-muted uppercase">
-                / 100 Risk
+                / 100 Risiko
               </span>
             </div>
 
             <div>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${riskTone.badge}`}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-semibold ${riskTone.badge}`}
               >
                 <RiskIcon className="size-3.5" />
-                {analytics.burnoutRisk.level} Burnout Risk
+                Risiko Burnout {analytics.burnoutRisk.level}
               </span>
-              <h2 className="mt-2 font-serif text-lg leading-snug font-semibold text-ink">
+              <h2 className="mt-2.5 font-serif text-lg leading-snug font-semibold text-ink">
                 {analytics.burnoutRisk.headline}
               </h2>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-8">
-            <div className="rounded-2xl border border-linen/80 bg-surface/90 p-4">
+            <div className="rounded-2xl border border-linen bg-surface/92 p-4.5">
               <p className="text-[11px] font-bold tracking-wider text-ink-muted uppercase">
-                Observed Signals
+                Sinyal yang Terdeteksi
               </p>
-              <ul className="mt-2 flex flex-col gap-1.5 text-xs leading-relaxed text-ink-soft">
+              <ul className="mt-2.5 flex flex-col gap-2 text-xs leading-relaxed text-ink-soft">
                 {analytics.burnoutRisk.signals.map((signal) => (
                   <li key={signal} className="flex items-start gap-2">
                     <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-sage" />
@@ -261,11 +262,11 @@ export function BurnoutAnalyticsDashboard() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-linen/80 bg-surface/90 p-4">
+            <div className="rounded-2xl border border-linen bg-surface/92 p-4.5">
               <p className="text-[11px] font-bold tracking-wider text-sage-deep uppercase">
-                Recommended Adjustments
+                Saran Penyesuaian
               </p>
-              <ul className="mt-2 flex flex-col gap-1.5 text-xs leading-relaxed text-ink">
+              <ul className="mt-2.5 flex flex-col gap-2 text-xs leading-relaxed text-ink">
                 {analytics.burnoutRisk.recommendations.map((rec) => (
                   <li key={rec} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-sage" />
@@ -278,38 +279,38 @@ export function BurnoutAnalyticsDashboard() {
         </div>
       </section>
 
-      {/* 4 KPI Cards */}
+      {/* 4 Kartu Ringkasan KPI */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-3xl border border-linen bg-surface p-5 shadow-2xs">
+        <div className="calm-card rounded-3xl p-5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">7-Day Deep Focus</span>
+            <span className="text-xs font-semibold">Fokus 7 Hari</span>
             <Clock className="size-4 text-sage" />
           </div>
           <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
             {analytics.totals.focusMinutes}
-            <span className="ml-1 text-sm font-medium text-ink-muted">min</span>
+            <span className="ml-1 text-sm font-medium text-ink-muted">mnt</span>
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            {analytics.totals.completedTasks} task(s) completed overall
+          <p className="mt-1.5 text-xs text-ink-muted">
+            {analytics.totals.completedTasks} tugas telah dituntaskan
           </p>
         </div>
 
-        <div className="rounded-3xl border border-linen bg-surface p-5 shadow-2xs">
+        <div className="calm-card rounded-3xl p-5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">Recovery Balance</span>
+            <span className="text-xs font-semibold">Rasio Pemulihan</span>
             <Wind className="size-4 text-sage" />
           </div>
           <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
             {analytics.totals.recoveryRatioPercent}%
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            {analytics.totals.breakMinutes}m breaks · target ≥ 15%
+          <p className="mt-1.5 text-xs text-ink-muted">
+            {analytics.totals.breakMinutes} mnt jeda · target ideal ≥ 15%
           </p>
         </div>
 
-        <div className="rounded-3xl border border-linen bg-surface p-5 shadow-2xs">
+        <div className="calm-card rounded-3xl p-5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">Avg Mental Energy</span>
+            <span className="text-xs font-semibold">Rata-Rata Energi</span>
             <BatteryMedium className="size-4 text-amber-warm" />
           </div>
           <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
@@ -317,37 +318,36 @@ export function BurnoutAnalyticsDashboard() {
               ? `${analytics.totals.avgEnergy}/5`
               : "—"}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            {analytics.totals.openHighLoadTasks} open high-load task(s)
+          <p className="mt-1.5 text-xs text-ink-muted">
+            {analytics.totals.openHighLoadTasks} tugas berat belum selesai
           </p>
         </div>
 
-        <div className="rounded-3xl border border-linen bg-surface p-5 shadow-2xs">
+        <div className="calm-card rounded-3xl p-5">
           <div className="flex items-center justify-between text-ink-muted">
-            <span className="text-xs font-semibold">Stress Interventions</span>
+            <span className="text-xs font-semibold">Intervensi Stres</span>
             <Brain className="size-4 text-terracotta" />
           </div>
           <p className="mt-3 font-mono text-3xl font-bold text-ink tabular-nums">
             {analytics.totals.reflectionsCount + analytics.totals.somaticResets}
           </p>
-          <p className="mt-1 text-xs text-ink-muted">
-            {analytics.totals.reflectionsCount} CBT check-ins ·{" "}
-            {analytics.totals.somaticResets} somatic resets
+          <p className="mt-1.5 text-xs text-ink-muted">
+            {analytics.totals.reflectionsCount} refleksi CBT ·{" "}
+            {analytics.totals.somaticResets} jeda somatik
           </p>
         </div>
       </section>
 
-      {/* Primary Charts Row */}
+      {/* Grafik Utama */}
       <section className="grid gap-6 lg:grid-cols-2">
-        {/* Chart 1: Focus vs. Recovery Break Minutes */}
-        <div className="rounded-3xl border border-linen bg-surface p-5 shadow-2xs sm:p-6">
-          <div className="mb-4">
+        <div className="calm-card rounded-[28px] p-6 sm:p-7">
+          <div className="mb-5">
             <h2 className="font-serif text-xl font-semibold text-ink">
-              Focus vs. Recovery Time (Last 7 Days)
+              Fokus vs. Istirahat (7 Hari Terakhir)
             </h2>
-            <p className="text-xs text-ink-muted">
-              Minutes of deep work compared with intentional break &amp; somatic
-              recovery sessions.
+            <p className="mt-1 text-xs text-ink-muted">
+              Perbandingan durasi kerja mendalam dengan jeda istirahat &amp;
+              pemulihan somatik.
             </p>
           </div>
 
@@ -355,29 +355,29 @@ export function BurnoutAnalyticsDashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={analytics.dailySeries}
-                margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+                margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#e5e0d5"
+                  stroke="#e3ded2"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: "#4d5e55", fontSize: 12 }}
-                  axisLine={{ stroke: "#e5e0d5" }}
+                  tick={{ fill: "#51635b", fontSize: 12 }}
+                  axisLine={{ stroke: "#e3ded2" }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: "#76877e", fontSize: 11 }}
+                  tick={{ fill: "#768880", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   unit="m"
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#ffffff",
-                    borderColor: "#e5e0d5",
+                    backgroundColor: "#fcfbf7",
+                    borderColor: "#e3ded2",
                     borderRadius: "14px",
                     fontSize: "12px",
                   }}
@@ -385,13 +385,13 @@ export function BurnoutAnalyticsDashboard() {
                 <Legend wrapperStyle={{ fontSize: "12px" }} />
                 <Bar
                   dataKey="focusMinutes"
-                  name="Deep Focus (min)"
-                  fill="#4b6e5a"
+                  name="Fokus Mendalam (mnt)"
+                  fill="#4c705c"
                   radius={[8, 8, 0, 0]}
                 />
                 <Bar
                   dataKey="breakMinutes"
-                  name="Recovery & Breaks (min)"
+                  name="Istirahat & Pemulihan (mnt)"
                   fill="#a6c6b3"
                   radius={[8, 8, 0, 0]}
                 />
@@ -400,15 +400,14 @@ export function BurnoutAnalyticsDashboard() {
           </div>
         </div>
 
-        {/* Chart 2: Daily Mental Energy Trajectory */}
-        <div className="rounded-3xl border border-linen bg-surface p-5 shadow-2xs sm:p-6">
-          <div className="mb-4">
+        <div className="calm-card rounded-[28px] p-6 sm:p-7">
+          <div className="mb-5">
             <h2 className="font-serif text-xl font-semibold text-ink">
-              Mental Energy Trend (Scale 1–5)
+              Tren Energi Mental (Skala 1–5)
             </h2>
-            <p className="text-xs text-ink-muted">
-              Tracks daily energy check-ins against a steady baseline (3.0) to
-              spot fatigue dips early.
+            <p className="mt-1 text-xs text-ink-muted">
+              Memantau fluktuasi energi harian terhadap garis stabil (3,0) agar
+              kelelahan cepat dikenali.
             </p>
           </div>
 
@@ -420,43 +419,43 @@ export function BurnoutAnalyticsDashboard() {
               >
                 <defs>
                   <linearGradient id="energyFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#c98a3a" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#c98a3a" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#c28538" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#c28538" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#e5e0d5"
+                  stroke="#e3ded2"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: "#4d5e55", fontSize: 12 }}
-                  axisLine={{ stroke: "#e5e0d5" }}
+                  tick={{ fill: "#51635b", fontSize: 12 }}
+                  axisLine={{ stroke: "#e3ded2" }}
                   tickLine={false}
                 />
                 <YAxis
                   domain={[1, 5]}
                   ticks={[1, 2, 3, 4, 5]}
-                  tick={{ fill: "#76877e", fontSize: 11 }}
+                  tick={{ fill: "#768880", fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <ReferenceLine
                   y={3}
-                  stroke="#4b6e5a"
+                  stroke="#4c705c"
                   strokeDasharray="4 4"
                   label={{
-                    value: "Steady (3)",
+                    value: "Stabil (3)",
                     position: "insideTopRight",
-                    fill: "#4b6e5a",
+                    fill: "#4c705c",
                     fontSize: 11,
                   }}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#ffffff",
-                    borderColor: "#e5e0d5",
+                    backgroundColor: "#fcfbf7",
+                    borderColor: "#e3ded2",
                     borderRadius: "14px",
                     fontSize: "12px",
                   }}
@@ -464,12 +463,17 @@ export function BurnoutAnalyticsDashboard() {
                 <Area
                   type="monotone"
                   dataKey="avgEnergy"
-                  name="Mental Energy"
-                  stroke="#c98a3a"
+                  name="Energi Mental"
+                  stroke="#c28538"
                   strokeWidth={2.75}
                   fill="url(#energyFill)"
                   connectNulls
-                  dot={{ r: 4, fill: "#c98a3a", stroke: "#ffffff", strokeWidth: 2 }}
+                  dot={{
+                    r: 4,
+                    fill: "#c28538",
+                    stroke: "#fcfbf7",
+                    strokeWidth: 2,
+                  }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -477,39 +481,39 @@ export function BurnoutAnalyticsDashboard() {
         </div>
       </section>
 
-      {/* Stress Trigger Frequency Breakdown */}
-      <section className="rounded-3xl border border-linen bg-surface p-5 shadow-2xs sm:p-6">
+      {/* Frekuensi Pemicu Stres */}
+      <section className="calm-card rounded-[28px] p-6 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-serif text-xl font-semibold text-ink">
-              Stress Trigger Frequency (From CBT Check-ins)
+              Frekuensi Pemicu Stres (Dari Refleksi CBT)
             </h2>
-            <p className="text-xs text-ink-muted">
-              Understand which cognitive stressors drain your energy most often
-              so you can intervene earlier.
+            <p className="mt-1 text-xs text-ink-muted">
+              Kenali pemicu kognitif yang paling sering menguras energimu agar
+              bisa ditangani lebih dini.
             </p>
           </div>
           <Link
             href="/workspace/reframe"
-            className="rounded-xl border border-sage/30 bg-sage-tint px-3.5 py-2 text-xs font-semibold text-sage-deep hover:bg-[#dce8df]"
+            className="rounded-xl border border-sage/25 bg-sage-tint px-4 py-2 text-xs font-semibold text-sage-deep hover:bg-[#dce8df]"
           >
-            + Log New CBT Check-in
+            + Catat Refleksi CBT Baru
           </Link>
         </div>
 
         {analytics.triggerFrequency.length === 0 ? (
           <div className="mt-5 rounded-2xl border border-dashed border-linen-strong bg-canvas/60 px-4 py-8 text-center text-xs text-ink-muted">
-            No CBT stress triggers recorded in the last 7 days. Complete a quick{" "}
+            Belum ada pemicu stres yang tercatat dalam 7 hari terakhir. Lakukan{" "}
             <Link
               href="/workspace/reframe"
               className="font-semibold text-sage-deep underline"
             >
-              CBT Micro-Check-in
+              Refleksi CBT Mikro
             </Link>{" "}
-            or click <strong>Load 7-Day Demo Data</strong> above to preview.
+            atau klik <strong>Muat Data Demo 7 Hari</strong> di atas.
           </div>
         ) : (
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {analytics.triggerFrequency.map((item) => {
               const maxCount = analytics.triggerFrequency[0]?.count || 1;
               const widthPercent = Math.max(
@@ -517,10 +521,7 @@ export function BurnoutAnalyticsDashboard() {
                 Math.round((item.count / maxCount) * 100),
               );
               return (
-                <div
-                  key={item.category}
-                  className="rounded-2xl border border-linen bg-canvas/65 p-4"
-                >
+                <div key={item.category} className="calm-subcard rounded-2xl p-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-ink">
                       {item.label}

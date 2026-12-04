@@ -38,7 +38,7 @@ export async function POST(
       data: {
         userId: session.user.id,
         title: reflection.microActionTitle,
-        notes: `CBT micro-action from "${reflection.thoughtPattern}" reflection.`,
+        notes: `Aksi mikro CBT dari refleksi "${reflection.thoughtPattern}".`,
         cognitiveLoad: "LOW",
         estimatedMinutes: 10,
         status: "TODO",

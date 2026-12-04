@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 export const DEMO_ACCOUNT = {
-  name: "Maya Lin (Demo)",
+  name: "Nadia Putri (Demo)",
   email: "demo@sereva.app",
   password: "SerevaDemo2027!",
 } as const;
@@ -18,8 +18,9 @@ function minutesAgo(minutes: number): Date {
 }
 
 /**
- * Populates 7 days of realistic digital wellbeing data so judges and new users
- * can immediately experience Sereva's Planner, Timer, CBT Reframing, and Analytics.
+ * Mengisi 7 hari data sampel kesejahteraan digital yang realistis dalam Bahasa Indonesia
+ * agar juri maupun pengguna baru dapat langsung melihat Perencana, Timer, Refleksi CBT,
+ * dan Grafik Analitik bekerja penuh.
  */
 export async function seedDemoDataForUser(
   userId: string,
@@ -39,25 +40,60 @@ export async function seedDemoDataForUser(
     }
   }
 
-  // 1. Seven-day energy trajectory (ending at 2/5 today so Energy-Based Planner immediately demonstrates protection)
+  // 1. Riwayat energi 7 hari (berakhir di 2/5 hari ini agar Pelindung Burnout langsung terlihat)
   await prisma.energyCheckIn.createMany({
     data: [
-      { userId, level: 4, note: "Fresh morning start after good sleep", recordedAt: daysAgo(6, 9, 0) },
-      { userId, level: 4, note: "Steady focus after morning walk", recordedAt: daysAgo(5, 9, 30) },
-      { userId, level: 3, note: "Back-to-back lectures, slightly tired", recordedAt: daysAgo(4, 10, 15) },
-      { userId, level: 3, note: "Midweek sprint push", recordedAt: daysAgo(3, 9, 45) },
-      { userId, level: 2, note: "Late-night debugging caused screen fatigue", recordedAt: daysAgo(2, 11, 0) },
-      { userId, level: 3, note: "Recovered slightly with longer lunch break", recordedAt: daysAgo(1, 9, 20) },
-      { userId, level: 2, note: "Heavy deadline week — keeping pace gentle today", recordedAt: minutesAgo(45) },
+      {
+        userId,
+        level: 4,
+        note: "Pagi terasa segar setelah tidur cukup",
+        recordedAt: daysAgo(6, 9, 0),
+      },
+      {
+        userId,
+        level: 4,
+        note: "Fokus stabil usai jalan pagi singkat",
+        recordedAt: daysAgo(5, 9, 30),
+      },
+      {
+        userId,
+        level: 3,
+        note: "Jadwal kuliah padat, mulai agak lelah sore hari",
+        recordedAt: daysAgo(4, 10, 15),
+      },
+      {
+        userId,
+        level: 3,
+        note: "Kebut progres proyek tengah minggu",
+        recordedAt: daysAgo(3, 9, 45),
+      },
+      {
+        userId,
+        level: 2,
+        note: "Begadang debugging membuat mata cepat lelah",
+        recordedAt: daysAgo(2, 11, 0),
+      },
+      {
+        userId,
+        level: 3,
+        note: "Sedikit membaik setelah istirahat siang cukup",
+        recordedAt: daysAgo(1, 9, 20),
+      },
+      {
+        userId,
+        level: 2,
+        note: "Minggu penuh tenggat — jaga ritme pelan hari ini",
+        recordedAt: minutesAgo(45),
+      },
     ],
   });
 
-  // 2. Tasks across Low / Medium / High cognitive loads
+  // 2. Daftar tugas lintas beban kognitif (Ringan, Sedang, Berat)
   const task1 = await prisma.task.create({
     data: {
       userId,
-      title: "Organize research notes & clean open browser tabs",
-      notes: "Quick 15-min tidy-up to lower visual clutter before deeper work.",
+      title: "Rapikan catatan riset & tutup tab browser yang tidak dipakai",
+      notes: "Langkah ringan 15 menit untuk mengurangi kebisingan visual sebelum fokus.",
       cognitiveLoad: "LOW",
       estimatedMinutes: 15,
       status: "TODO",
@@ -69,8 +105,8 @@ export async function seedDemoDataForUser(
   const task2 = await prisma.task.create({
     data: {
       userId,
-      title: "Draft 3 bullet points for project demo storyboard",
-      notes: "Added from CBT micro-check-in to break perfectionism paralysis.",
+      title: "Tulis 3 poin alur cerita untuk skrip video demo aplikasi",
+      notes: "Ditambahkan dari refleksi CBT untuk memecah kebuntuan perfeksionisme.",
       cognitiveLoad: "LOW",
       estimatedMinutes: 10,
       status: "TODO",
@@ -82,8 +118,8 @@ export async function seedDemoDataForUser(
   const task3 = await prisma.task.create({
     data: {
       userId,
-      title: "Refine mobile navigation spacing and accessible contrast",
-      notes: "Check 375px viewport and keyboard focus states.",
+      title: "Periksa kerapian tampilan mobile dan kontras warna tombol",
+      notes: "Uji di layar HP agar navigasi tetap nyaman dibaca.",
       cognitiveLoad: "MEDIUM",
       estimatedMinutes: 25,
       status: "TODO",
@@ -95,8 +131,8 @@ export async function seedDemoDataForUser(
   const task4 = await prisma.task.create({
     data: {
       userId,
-      title: "Architect full system benchmark & API stress-test report",
-      notes: "Deep analytical task — best tackled when energy reaches 4/5 or above.",
+      title: "Susun laporan arsitektur sistem & pengujian beban API lengkap",
+      notes: "Tugas analitis berat — paling ideal dikerjakan saat energi 4/5 atau 5/5.",
       cognitiveLoad: "HIGH",
       estimatedMinutes: 45,
       status: "TODO",
@@ -108,8 +144,8 @@ export async function seedDemoDataForUser(
   await prisma.task.create({
     data: {
       userId,
-      title: "Write database migration rollback verification tests",
-      notes: "High concentration required; keep sheltered if fatigued.",
+      title: "Buat skenario pengujian migrasi database & skema cadangan",
+      notes: "Memerlukan konsentrasi penuh; diparkir sementara bila energi sedang rendah.",
       cognitiveLoad: "HIGH",
       estimatedMinutes: 40,
       status: "TODO",
@@ -121,8 +157,8 @@ export async function seedDemoDataForUser(
   const completedTask1 = await prisma.task.create({
     data: {
       userId,
-      title: "Finalize color palette & typography tokens",
-      notes: "Warm botanical palette verified for WCAG AA contrast.",
+      title: "Finalisasi palet warna Calm Botanical & tipografi",
+      notes: "Kontras warna lembut diverifikasi nyaman untuk mata.",
       cognitiveLoad: "MEDIUM",
       estimatedMinutes: 30,
       status: "COMPLETED",
@@ -134,8 +170,8 @@ export async function seedDemoDataForUser(
   const completedTask2 = await prisma.task.create({
     data: {
       userId,
-      title: "Review SDG 3 digital wellbeing alignment notes",
-      notes: "Mapped core features directly to burnout prevention outcomes.",
+      title: "Tinjau keselarasan fitur dengan tema SDG 3 Kesehatan Mental",
+      notes: "Seluruh fitur inti terhubung ke pencegahan kelelahan digital.",
       cognitiveLoad: "LOW",
       estimatedMinutes: 20,
       status: "COMPLETED",
@@ -144,7 +180,7 @@ export async function seedDemoDataForUser(
     },
   });
 
-  // 3. Focus, Break & Somatic Reset sessions over 7 days
+  // 3. Riwayat sesi fokus, jeda istirahat, dan jeda somatik 7 hari terakhir
   await prisma.focusSession.createMany({
     data: [
       { userId, taskId: completedTask1.id, type: "FOCUS", plannedMinutes: 45, actualSeconds: 2700, ambientSound: "forest_wind", interruptedByOverwhelm: false, startedAt: daysAgo(6, 9, 15), completedAt: daysAgo(6, 10, 0) },
@@ -164,17 +200,19 @@ export async function seedDemoDataForUser(
     ],
   });
 
-  // 4. CBT Reflections across realistic stress triggers
+  // 4. Riwayat refleksi CBT dalam Bahasa Indonesia
   await prisma.cbtReflection.createMany({
     data: [
       {
         userId,
         triggerCategory: "DEADLINE_PRESSURE",
-        complaint: "Everything is due in two weeks and I feel like I am falling behind on all fronts.",
-        thoughtPattern: "Catastrophizing & Urgency Tunneling",
+        complaint:
+          "Semua tugas terasa mendekati tenggat dan aku takut tidak sempat menyelesaikan semuanya tepat waktu.",
+        thoughtPattern: "Katastrofisasi & Tekanan Mendadak",
         reframing:
-          "Viewing two weeks of deliverables as one single emergency overwhelms your nervous system. You only need to advance today's smallest meaningful milestone to stay steadily on track.",
-        microActionTitle: "List the top 2 essential deliverables for today and park the rest",
+          "Melihat jadwal dua minggu sebagai satu krisis tunggal membuat pikiran langsung tegang. Kamu cukup memajukan satu target paling penting hari ini agar ritme tetap terjaga.",
+        microActionTitle:
+          "Tentukan 2 prioritas utama hari ini dan parkir sisanya sementara",
         source: "ai",
         addedToPlanner: true,
         createdAt: daysAgo(4, 15, 20),
@@ -182,11 +220,13 @@ export async function seedDemoDataForUser(
       {
         userId,
         triggerCategory: "INFORMATION_OVERLOAD",
-        complaint: "I have 24 tabs open comparing libraries and I can't even start coding anymore.",
-        thoughtPattern: "Analysis Paralysis & Cognitive Saturation",
+        complaint:
+          "Ada lebih dari 20 tab referensi terbuka di browser sampai aku bingung sendiri harus mulai dari mana.",
+        thoughtPattern: "Kelumpuhan Analisis & Banjir Informasi",
         reframing:
-          "Gathering endless options tricks your brain into feeling productive while draining decision energy. Picking one solid approach and testing it for 15 minutes creates real feedback.",
-        microActionTitle: "Close all research tabs except one reference doc and run a 10-min test",
+          "Membuka terlalu banyak perbandingan membuat otak lelah sebelum mulai bekerja. Memilih satu referensi yang cukup baik lalu langsung mencobanya 10 menit jauh lebih efektif.",
+        microActionTitle:
+          "Tutup semua tab tambahan dan sisakan 1 dokumen acuan utama",
         source: "ai",
         addedToPlanner: true,
         createdAt: daysAgo(3, 16, 10),
@@ -194,11 +234,13 @@ export async function seedDemoDataForUser(
       {
         userId,
         triggerCategory: "FATIGUE",
-        complaint: "My eyes hurt and my thoughts feel foggy, yet I feel guilty stepping away from the screen.",
-        thoughtPattern: "Productivity Guilt Under Exhaustion",
+        complaint:
+          "Mataku mulai perih dan pikiran berkabut, tapi rasanya bersalah kalau berhenti sebentar dari layar.",
+        thoughtPattern: "Rasa Bersalah Saat Kelelahan",
         reframing:
-          "Pushing through heavy screen fatigue slows your accuracy and increases errors. Taking a purposeful 8-minute somatic break restores clarity faster than forcing another distracted hour.",
-        microActionTitle: "Complete a 60-second eye reset and drink a glass of water away from the desk",
+          "Memaksa terus menatap layar saat lelah justru memperbanyak kesalahan dan memperlambat pekerjaan. Jeda somatik singkat 8 menit akan memulihkan fokus jauh lebih cepat.",
+        microActionTitle:
+          "Lakukan relaksasi mata 60 detik dan minum segelas air jauh dari meja",
         source: "ai",
         addedToPlanner: true,
         createdAt: daysAgo(2, 11, 50),
@@ -206,11 +248,13 @@ export async function seedDemoDataForUser(
       {
         userId,
         triggerCategory: "PERFECTIONISM",
-        complaint: "I keep rewriting the demo script because it doesn't sound impressive enough yet.",
-        thoughtPattern: "All-or-Nothing Thinking",
+        complaint:
+          "Aku terus menghapus ulang draf skrip demo karena rasanya pembukaannya belum cukup memukau.",
+        thoughtPattern: "Pola Pikir Serba Sempurna",
         reframing:
-          "An unpolished outline is a normal intermediate step, not a sign of low quality. Getting three honest bullet points down first makes refining far easier than polishing an empty page.",
-        microActionTitle: "Draft 3 bullet points for project demo storyboard",
+          "Kerangka awal yang sederhana adalah tahap normal, bukan tanda karya kurang bagus. Menulis tiga poin jujur terlebih dahulu jauh lebih mudah dipoles daripada menatap layar kosong.",
+        microActionTitle:
+          "Tulis 3 poin alur cerita untuk skrip video demo aplikasi",
         source: "ai",
         addedToPlanner: true,
         createdAt: minutesAgo(55),

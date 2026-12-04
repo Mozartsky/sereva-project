@@ -7,15 +7,15 @@ export const AMBIENT_SOUNDS: Array<{
   label: string;
   subtitle: string;
 }> = [
-  { id: "none", label: "Silence", subtitle: "Pure quiet focus" },
-  { id: "rain", label: "Soft Rain", subtitle: "Gentle filtered rainfall" },
-  { id: "brown_noise", label: "Warm Brown", subtitle: "Deep cozy focus hum" },
-  { id: "forest_wind", label: "Forest Breeze", subtitle: "Slow swaying canopy air" },
+  { id: "none", label: "Hening", subtitle: "Fokus dalam suasana senyap" },
+  { id: "rain", label: "Hujan Lembut", subtitle: "Rintik hujan halus menenangkan" },
+  { id: "brown_noise", label: "Derau Hangat", subtitle: "Frekuensi rendah untuk fokus dalam" },
+  { id: "forest_wind", label: "Angin Hutan", subtitle: "Semilir dedaunan pelan" },
 ];
 
 /**
- * Pure Web Audio API ambient sound synthesizer (SER-6).
- * Generates organic, soothing soundscapes in real time with zero external audio files.
+ * Synthesizer suara ambient murni berbasis Web Audio API (SER-6).
+ * Menghasilkan lanskap suara organik secara real-time tanpa file audio eksternal.
  */
 export class AmbientAudioEngine {
   private ctx: AudioContext | null = null;
@@ -72,7 +72,8 @@ export class AmbientAudioEngine {
           b3 = 0.8665 * b3 + white * 0.3104856;
           b4 = 0.55 * b4 + white * 0.5329522;
           b5 = -0.7616 * b5 - white * 0.016898;
-          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+          output[i] =
+            (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
           b6 = white * 0.115926;
         }
       } else {
@@ -94,17 +95,20 @@ export class AmbientAudioEngine {
         osc.stop();
         osc.disconnect();
       } catch {
-        // already stopped
+        // sudah berhenti
       }
     }
     for (const node of this.activeNodes) {
       try {
-        if ("stop" in node && typeof (node as AudioBufferSourceNode).stop === "function") {
+        if (
+          "stop" in node &&
+          typeof (node as AudioBufferSourceNode).stop === "function"
+        ) {
           (node as AudioBufferSourceNode).stop();
         }
         node.disconnect();
       } catch {
-        // ignore cleanup errors
+        // abaikan error pembersihan
       }
     }
     this.activeNodes = [];
@@ -205,7 +209,10 @@ export class AmbientAudioEngine {
     if (this.ctx && this.masterGain && this.currentSound !== "none") {
       const now = this.ctx.currentTime;
       this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.linearRampToValueAtTime(this.volume * 0.45, now + 0.15);
+      this.masterGain.gain.linearRampToValueAtTime(
+        this.volume * 0.45,
+        now + 0.15,
+      );
     }
   }
 

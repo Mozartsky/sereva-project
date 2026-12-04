@@ -31,7 +31,7 @@ export async function requireApiSession(): Promise<
     return {
       session: null,
       response: NextResponse.json(
-        { error: "Unauthorized. Please sign in to continue." },
+        { error: "Silakan masuk terlebih dahulu untuk melanjutkan." },
         { status: 401 },
       ),
     };
