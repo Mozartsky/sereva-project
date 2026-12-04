@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { DemoLaunchButton } from "./demo-launch-button";
 import { FormAlert, TextField } from "./form-field";
 import { PasswordField } from "./password-field";
 import { validateEmail, validatePassword } from "./validation";
@@ -13,7 +14,8 @@ interface LoginErrors {
 }
 
 /**
- * Client-side sign-in form backed by Better Auth email/password authentication.
+ * Client-side sign-in form backed by Better Auth email/password authentication,
+ * paired with a 1-click Demo Workspace launcher for rapid evaluation.
  */
 export function LoginForm() {
   const router = useRouter();
@@ -87,7 +89,7 @@ export function LoginForm() {
         return;
       }
 
-      router.push("/");
+      router.push("/workspace");
       router.refresh();
     } catch {
       setServerError("Unable to sign in right now. Please try again.");
@@ -97,64 +99,85 @@ export function LoginForm() {
   }
 
   return (
-    <form method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <FormAlert message={serverError} alertRef={alertRef} />
+    <div className="flex flex-col gap-5">
+      <form
+        method="post"
+        noValidate
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-5"
+      >
+        <FormAlert message={serverError} alertRef={alertRef} />
 
-      <TextField
-        id="email"
-        name="email"
-        label="Email"
-        type="email"
-        autoComplete="username"
-        inputMode="email"
-        enterKeyHint="next"
-        spellCheck={false}
-        autoCapitalize="none"
-        autoCorrect="off"
-        placeholder="you@example.com"
-        value={email}
-        error={errors.email}
-        inputRef={emailRef}
-        onChange={handleEmailChange}
-        onBlur={() => handleBlur("email")}
-      />
-
-      <PasswordField
-        id="password"
-        name="password"
-        label="Password"
-        autoComplete="current-password"
-        value={password}
-        error={errors.password}
-        inputRef={passwordRef}
-        onChange={handlePasswordChange}
-        onBlur={() => handleBlur("password")}
-      />
-
-      <div className="flex items-center gap-2.5">
-        <input
-          id="remember-me"
-          name="rememberMe"
-          type="checkbox"
-          checked={rememberMe}
-          onChange={(event) => setRememberMe(event.target.checked)}
-          className="size-4 shrink-0 rounded border-zinc-400 accent-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-600 dark:accent-zinc-100 dark:focus-visible:outline-zinc-100"
+        <TextField
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          enterKeyHint="next"
+          spellCheck={false}
+          autoCapitalize="none"
+          autoCorrect="off"
+          placeholder="you@example.com"
+          value={email}
+          error={errors.email}
+          inputRef={emailRef}
+          onChange={handleEmailChange}
+          onBlur={() => handleBlur("email")}
         />
-        <label
-          htmlFor="remember-me"
-          className="py-1 text-sm text-zinc-700 select-none dark:text-zinc-300"
+
+        <PasswordField
+          id="password"
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          error={errors.password}
+          inputRef={passwordRef}
+          onChange={handlePasswordChange}
+          onBlur={() => handleBlur("password")}
+        />
+
+        <div className="flex items-center gap-2.5">
+          <input
+            id="remember-me"
+            name="rememberMe"
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(event) => setRememberMe(event.target.checked)}
+            className="size-4 shrink-0 rounded border-linen-strong accent-sage focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+          />
+          <label
+            htmlFor="remember-me"
+            className="py-1 text-sm text-ink-soft select-none"
+          >
+            Keep me signed in
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isPending}
+          className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-sage px-4 py-2.5 text-base font-semibold text-white shadow-xs transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Keep me signed in
-        </label>
+          {isPending ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+
+      <div className="relative flex items-center py-1">
+        <div className="flex-1 border-t border-linen" />
+        <span className="px-3 text-xs font-medium tracking-wide text-ink-muted uppercase">
+          Or explore instantly
+        </span>
+        <div className="flex-1 border-t border-linen" />
       </div>
 
-      <button
-        type="submit"
-        disabled={isPending}
-        className="mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-zinc-900 px-4 py-2.5 text-base font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-100"
-      >
-        {isPending ? "Signing in…" : "Sign in"}
-      </button>
-    </form>
+      <DemoLaunchButton
+        variant="secondary"
+        label="Try Demo Account (7-Day Preloaded Data)"
+        className="w-full"
+      />
+    </div>
   );
 }

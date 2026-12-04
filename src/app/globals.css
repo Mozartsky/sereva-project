@@ -1,26 +1,93 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #fbf9f5;
+  --bg-surface: #ffffff;
+  --bg-oat: #f2efe8;
+  --bg-sage-tint: #eaf1ec;
+  --bg-amber-tint: #fbf3e4;
+  --bg-terracotta-tint: #faede9;
+
+  --ink-primary: #1c2b24;
+  --ink-secondary: #4d5e55;
+  --ink-muted: #76877e;
+
+  --accent-sage: #4b6e5a;
+  --accent-sage-deep: #375544;
+  --accent-amber: #c98a3a;
+  --accent-terracotta: #c25e44;
+
+  --border-soft: #e5e0d5;
+  --border-strong: #d4cdbe;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-oat: var(--bg-oat);
+  --color-sage-tint: var(--bg-sage-tint);
+  --color-amber-tint: var(--bg-amber-tint);
+  --color-terracotta-tint: var(--bg-terracotta-tint);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ink: var(--ink-primary);
+  --color-ink-soft: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-sage: var(--accent-sage);
+  --color-sage-deep: var(--accent-sage-deep);
+  --color-amber-warm: var(--accent-amber);
+  --color-terracotta: var(--accent-terracotta);
+
+  --color-linen: var(--border-soft);
+  --color-linen-strong: var(--border-strong);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle organic ambient wash for editorial calm */
+.botanical-backdrop {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(132, 169, 140, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(201, 138, 58, 0.08), transparent 36%),
+    radial-gradient(circle at 50% 92%, rgba(75, 110, 90, 0.09), transparent 44%);
+}
+
+/* Deep Forest Sanctuary backdrop for SER-6 Fullscreen Focus Mode */
+.sanctuary-backdrop {
+  background-color: #13201b;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(95, 138, 113, 0.22), transparent 55%),
+    radial-gradient(circle at 18% 82%, rgba(201, 138, 58, 0.1), transparent 40%),
+    linear-gradient(180deg, #13201b 0%, #192922 100%);
+}
+
+/* Somatic breathing ring keyframes */
+@keyframes breathePulse {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+.animate-breathe-slow {
+  animation: breathePulse 8s ease-in-out infinite;
+}
+
+/* Tabular figures for crisp timers and metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

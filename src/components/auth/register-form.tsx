@@ -105,7 +105,7 @@ export function RegisterForm() {
         return;
       }
 
-      router.push("/");
+      router.push("/workspace");
       router.refresh();
     } catch {
       setServerError("Unable to create your account right now. Please try again.");
@@ -115,7 +115,12 @@ export function RegisterForm() {
   }
 
   return (
-    <form method="post" noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      method="post"
+      noValidate
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-5"
+    >
       <FormAlert message={serverError} alertRef={alertRef} />
 
       <TextField
@@ -169,7 +174,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="mt-1 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-zinc-900 px-4 py-2.5 text-base font-medium text-white transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200 dark:focus-visible:outline-zinc-100"
+        className="mt-1 inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-sage px-4 py-2.5 text-base font-semibold text-white shadow-xs transition-colors hover:bg-sage-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending ? "Creating account…" : "Create account"}
       </button>

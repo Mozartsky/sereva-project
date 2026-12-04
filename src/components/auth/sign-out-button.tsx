@@ -15,6 +15,7 @@ export function SignOutButton() {
     setIsPending(true);
     try {
       await authClient.signOut();
+      router.push("/");
       router.refresh();
     } finally {
       setIsPending(false);
@@ -26,7 +27,7 @@ export function SignOutButton() {
       type="button"
       disabled={isPending}
       onClick={handleSignOut}
-      className="inline-flex min-h-12 items-center justify-center rounded-lg border border-zinc-300 bg-white px-5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 dark:focus-visible:outline-zinc-100"
+      className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-linen bg-surface px-4 text-sm font-medium text-ink transition-colors hover:bg-oat focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:cursor-not-allowed disabled:opacity-60"
     >
       {isPending ? "Signing out…" : "Sign out"}
     </button>
