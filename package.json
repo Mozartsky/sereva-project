@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate --config prisma7.config.ts && next build",
+    "vercel-build": "prisma generate --config prisma7.config.ts && (test -n \"$DATABASE_URL\" && prisma db push --config prisma7.config.ts || true) && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate --config prisma7.config.ts",
