@@ -3,9 +3,11 @@
 import {
   Activity,
   Brain,
+  CalendarDays,
   HeartPulse,
   LayoutList,
   LogOut,
+  Settings,
   Timer,
 } from "lucide-react";
 import { motion } from "motion/react";
@@ -29,6 +31,13 @@ const NAV_ITEMS = [
     mobileLabel: "Perencana",
     icon: LayoutList,
     matchExact: true,
+  },
+  {
+    href: "/workspace/calendar",
+    label: "Kalender",
+    mobileLabel: "Kalender",
+    icon: CalendarDays,
+    matchExact: false,
   },
   {
     href: "/workspace/focus",
@@ -161,7 +170,11 @@ export function WorkspaceShell({
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-linen px-1 pt-4">
-            <div className="flex min-w-0 items-center gap-2.5">
+            <Link
+              href="/workspace/settings"
+              title="Pengaturan profil"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors duration-150 hover:bg-oat/65"
+            >
               <span
                 aria-hidden="true"
                 className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-sage-tint text-xs font-medium text-sage"
@@ -174,18 +187,28 @@ export function WorkspaceShell({
                 </p>
                 <p className="truncate text-xs text-ink-muted">{userEmail}</p>
               </div>
-            </div>
+            </Link>
 
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={signingOut}
-              aria-label="Keluar dari akun"
-              title="Keluar"
-              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:opacity-50"
-            >
-              <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />
-            </button>
+            <div className="flex shrink-0 items-center gap-0.5">
+              <Link
+                href="/workspace/settings"
+                aria-label="Pengaturan profil"
+                title="Pengaturan"
+                className="inline-flex size-8 items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
+              >
+                <Settings aria-hidden="true" className="size-4" strokeWidth={1.5} />
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                aria-label="Keluar dari akun"
+                title="Keluar"
+                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors duration-150 hover:bg-oat hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage disabled:opacity-50"
+              >
+                <LogOut aria-hidden="true" className="size-4" strokeWidth={1.5} />
+              </button>
+            </div>
           </div>
         </div>
       </aside>

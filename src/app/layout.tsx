@@ -33,7 +33,10 @@ export default function RootLayout({
       lang="id"
       className={`${instrumentSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-dvh flex flex-col bg-canvas text-ink selection:bg-sage-tint selection:text-ink">
+      <body
+        suppressHydrationWarning
+        className="min-h-dvh flex flex-col bg-canvas text-ink selection:bg-sage-tint selection:text-ink"
+      >
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
